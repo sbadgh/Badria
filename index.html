@@ -1388,25 +1388,14 @@
     }
 
     @media print {
-      body * {
-        visibility: hidden;
-      }
-      #certModal, #certModal * {
-        visibility: visible;
-      }
-      #certModal {
-        position: static;
-        background: none;
-        padding: 0;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .modal-dialog {
-        box-shadow: none;
-        border: none;
-        max-height: none;
-      }
+      @page { size: A4 landscape; margin: 12mm; }
+      html, body { display:block !important; height:auto !important; min-height:0 !important; overflow:visible !important; background:white !important; }
+      body > :not(#certModal) { display:none !important; }
+      #certModal { display:block !important; position:static !important; background:none !important; padding:0 !important; backdrop-filter:none !important; }
+      #certModal .modal-dialog { display:block !important; width:100% !important; max-width:none !important; max-height:none !important; overflow:visible !important; padding:0 !important; border:0 !important; box-shadow:none !important; }
+      #certModal .no-print { display:none !important; }
+      #certPreviewArea, .cert-box { break-inside:avoid; page-break-inside:avoid; }
+      .cert-box { margin:0; padding:20px; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
     }
   </style>
 </head>
@@ -1957,6 +1946,28 @@
       } catch(e){alert('تعذر الاستماع: '+e.message);button.disabled=false;}
     }
     function audioButton(r){return `<button class="btn-blue" onclick="playCloud('${esc(r.path)}',this)">🎧 تشغيل</button>`;}
+    async function deleteRecording(path, button){
+      if(!isTeacherLoggedIn) return;
+      const {data:{session}}=await sb.auth.getSession();
+      if(session?.user?.id!==teacherId) return;
+      if(!cloudArchive.some(r=>r.path===path)) return;
+      if(!confirm('حذف هذا التسجيل نهائياً؟ سيختفي من المكتبة ويمكن للطالب إعادة التسجيل إذا لم توجد مشاركة أخرى للمرحلة.')) return;
+      button.disabled=true;
+      try {
+        const {error:approvalError}=await sb.from('hikaya_approved_recordings').delete().eq('object_path',path);
+        if(approvalError) throw approvalError;
+        const {data,error}=await sb.storage.from('recordings').remove([path]);
+        if(error) throw error;
+        if(!data?.length) throw Error('لم يؤكد التخزين حذف الملف. تحققي من صلاحية الحذف للمعلمة.');
+        closeModal('awardModal');
+        await loadShared(true); await loadCloudRecordings(true); refreshAllViews(); renderCloudLibrary();
+        alert('تم حذف التسجيل.');
+      } catch(e) {
+        alert('تعذر إكمال الحذف: '+e.message+' — قد يكون النشر ألغي بالفعل.');
+        try {await loadShared(true);await loadCloudRecordings(true);refreshAllViews();renderCloudLibrary();}catch(_){}
+      } finally {button.disabled=false;}
+    }
+    function deleteAudioButton(r){return `<button class="btn-red" type="button" onclick="deleteRecording('${esc(r.path)}',this)">🗑️ حذف التسجيل</button>`;}
     async function toggleApproval(path,approved){
       if(!isTeacherLoggedIn) return;
       if(!approved && !confirm('هل توجد موافقة على نشر صوت الطالب لكل من يملك الرابط؟')) return;
@@ -1968,7 +1979,7 @@
     function renderCloudLibrary(){
       const el=document.getElementById('cloudLibrary'); if(!el)return;
       const teacher=document.getElementById('teacherDashboardSection').classList.contains('visible') && isTeacherLoggedIn;
-      el.innerHTML='<h3>🎧 مكتبة التسجيلات '+(teacher?'— إدارة الاعتماد':'المعتمدة')+'</h3><button class="btn-blue" onclick="refreshCloudLibrary()">تحديث التسجيلات</button>'+cloudArchive.filter(r=>teacher||r.approved).map(r=>`<div style="padding:10px;border-bottom:1px solid #ddd">${esc(appState.studentsNames[r.num-1])} — المرحلة ${esc(r.stage)} — ${esc(r.storyTitle)} ${audioButton(r)} ${teacher?`<button class="btn-green" onclick="toggleApproval('${esc(r.path)}',${r.approved})">${r.approved?'إلغاء النشر':'اعتماد ونشر'}</button>`:''}</div>`).join('');
+      el.innerHTML='<h3>🎧 مكتبة التسجيلات '+(teacher?'— إدارة الاعتماد':'المعتمدة')+'</h3><button class="btn-blue" onclick="refreshCloudLibrary()">تحديث التسجيلات</button>'+cloudArchive.filter(r=>teacher||r.approved).map(r=>`<div style="padding:10px;border-bottom:1px solid #ddd">${esc(appState.studentsNames[r.num-1])} — المرحلة ${esc(r.stage)} — ${esc(r.storyTitle)} ${audioButton(r)} ${teacher?`<button class="btn-green" onclick="toggleApproval('${esc(r.path)}',${r.approved})">${r.approved?'إلغاء النشر':'اعتماد ونشر'}</button> ${deleteAudioButton(r)}`:''}</div>`).join('');
     }
     async function refreshCloudLibrary(){try{await loadShared(isTeacherLoggedIn);await loadCloudRecordings(isTeacherLoggedIn);refreshAllViews();renderCloudLibrary();}catch(e){alert('تعذر تحديث التسجيلات: '+e.message);}}
     let isTeacherLoggedIn = false;
@@ -2840,7 +2851,7 @@
               </td>
               <td>
                 ${rec
-                  ? `<div style="font-size:0.78rem; font-weight:800; color:var(--navy-dark);">${esc(rec.storyTitle)}</div>${audioButton(rec)} <button class="btn-green" onclick="toggleApproval('${esc(rec.path)}',${rec.approved})">${rec.approved?"إلغاء النشر":"اعتماد ونشر"}</button>`
+                  ? `<div style="font-size:0.78rem; font-weight:800; color:var(--navy-dark);">${esc(rec.storyTitle)}</div>${audioButton(rec)} <button class="btn-green" onclick="toggleApproval('${esc(rec.path)}',${rec.approved})">${rec.approved?"إلغاء النشر":"اعتماد ونشر"}</button> ${deleteAudioButton(rec)}`
                   : `<span class="badge-thin-subtitle">لم يسجل بعد</span>`
                 }
               </td>
@@ -2884,7 +2895,7 @@
       document.getElementById("awardModalBody").innerHTML = `
         <div class="four-badges-grid">${cardsHtml}</div>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px; padding-top:12px; border-top:1px solid #e2e8f0;">
-          ${rec ? `<button class="btn-red" type="button" disabled>الحذف السحابي من لوحة Supabase فقط</button>` : `<span></span>`}
+          ${rec ? deleteAudioButton(rec) : `<span></span>`}
           <button class="btn-blue" type="button" onclick="closeModal('awardModal')">تم</button>
         </div>
       `;
