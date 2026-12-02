@@ -1,0 +1,3170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مبادرة حكاية بصوتي 🎙️📚</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-dark: #0f296b;
+      --royal-blue: #1d4ed8;
+      --bright-blue: #2563eb;
+      --sky-blue: #0284c7;
+      --indigo-deep: #3730a3;
+      --purple-royal: #4f46e5;
+      --gold: #f59e0b;
+      --gold-bright: #fbbf24;
+      --gold-soft: #fef3c7;
+      --gold-text: #92400e;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --bg-page: #f0f6ff;
+      --surface: #ffffff;
+      --surface-soft: #f8fbff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-light: #dbeafe;
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow-soft: 0 10px 26px -6px rgba(29, 78, 216, 0.12);
+      --shadow-float: 0 20px 44px -10px rgba(15, 41, 107, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(180deg, #e8f1ff 0%, #f4f8ff 42%, #eef5ff 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.7;
+    }
+
+    button, input, select, textarea {
+      font-family: 'Cairo', sans-serif;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* 1. الترويسة العلوية */
+    .main-header {
+      background: linear-gradient(125deg, #0b2463 0%, #1643b8 48%, #0284c7 100%);
+      color: #ffffff;
+      padding: 22px 16px 26px;
+      box-shadow: 0 12px 30px rgba(11, 36, 99, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .main-header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.16), transparent 40%),
+                  radial-gradient(circle at 85% 75%, rgba(251, 191, 36, 0.16), transparent 42%);
+      pointer-events: none;
+    }
+
+    .header-grid {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .header-brand {
+      text-align: right;
+    }
+
+    .header-title {
+      font-size: clamp(1.75rem, 3.8vw, 2.55rem);
+      font-weight: 900;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .prep-box {
+      display: inline-flex;
+      flex-direction: column;
+      background: rgba(10, 28, 76, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-radius: 14px;
+      padding: 8px 14px;
+      margin-bottom: 10px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #e0f2fe;
+    }
+
+    .prep-sub {
+      font-size: 0.9rem;
+      color: #bae6fd;
+      margin-top: 2px;
+    }
+
+    .star-badge-line {
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .star-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #1e293b;
+      padding: 5px 16px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.96rem;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.35);
+    }
+
+    .header-motto {
+      font-size: clamp(1rem, 2.1vw, 1.2rem);
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .header-nav-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 195px;
+    }
+
+    .nav-pill-btn {
+      background: #ffffff;
+      color: var(--navy-dark);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(10, 28, 76, 0.2);
+    }
+
+    .nav-pill-btn.secondary {
+      background: rgba(15, 23, 42, 0.35);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .nav-pill-btn.active-view {
+      background: #ffffff;
+      color: var(--navy-dark);
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.65);
+    }
+
+    /* 2. الشريط المباشر بوميض دائري صغير وعبارة متحركة */
+    .live-ticker-bar {
+      background: #0b2463;
+      color: #ffffff;
+      padding: 9px 16px;
+      border-bottom: 3px solid var(--gold-bright);
+      box-shadow: 0 4px 14px rgba(11, 36, 99, 0.16);
+      overflow: hidden;
+    }
+
+    .live-ticker-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .live-badge-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #1e293b;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .live-pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.85);
+      animation: liveDotPulse 1.35s infinite;
+    }
+
+    @keyframes liveDotPulse {
+      0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.85);
+      }
+      70% {
+        transform: scale(1.15);
+        box-shadow: 0 0 0 7px rgba(239, 68, 68, 0);
+      }
+      100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+      }
+    }
+
+    .marquee-viewport {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+      white-space: nowrap;
+    }
+
+    .marquee-track {
+      display: inline-block;
+      padding-right: 100%;
+      color: #ffffff;
+      animation: tickerSlideRtl 18s linear infinite;
+    }
+
+    .marquee-viewport:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes tickerSlideRtl {
+      0% {
+        transform: translateX(0%);
+      }
+      100% {
+        transform: translateX(100%);
+      }
+    }
+
+    /* المحتوى الرئيسي */
+    .content-wrapper {
+      flex: 1 0 auto;
+      padding: 24px 0 42px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* 3. بطاقة القصة الإلزامية (مدة كل حكاية 3 أيام) */
+    .mandatory-hero-card {
+      background: linear-gradient(135deg, #312e81 0%, #3730a3 52%, #1d4ed8 100%);
+      color: #ffffff;
+      border-radius: var(--radius-xl);
+      padding: 26px 20px;
+      text-align: center;
+      box-shadow: 0 18px 36px -10px rgba(49, 46, 129, 0.35);
+      border: 2px solid rgba(199, 210, 254, 0.35);
+    }
+
+    .stage-gold-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #1e293b;
+      padding: 5px 16px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+    }
+
+    .mandatory-main-title {
+      font-size: clamp(1.45rem, 3.2vw, 2.1rem);
+      font-weight: 900;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+
+    .mandatory-sub-desc {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #e0e7ff;
+      margin-bottom: 18px;
+    }
+
+    .countdown-glass-box {
+      max-width: 620px;
+      margin: 0 auto 18px;
+      background: rgba(15, 23, 42, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 18px;
+      padding: 14px 16px;
+      backdrop-filter: blur(6px);
+    }
+
+    .countdown-caption {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fde68a;
+      margin-bottom: 6px;
+    }
+
+    .countdown-digits {
+      font-size: clamp(1.05rem, 2.3vw, 1.4rem);
+      font-weight: 900;
+      color: #ffffff;
+      display: inline-block;
+    }
+
+    .open-interactive-reader-btn {
+      background: #ffffff;
+      color: var(--indigo-deep);
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.96rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.25);
+    }
+
+    .open-interactive-reader-btn:hover {
+      background: #eff6ff;
+    }
+
+    /* لوحة الشرف وإنجاز أبطال الصف الثالث */
+    .honor-card {
+      background: var(--surface);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .honor-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .honor-heading {
+      font-size: 1.28rem;
+      font-weight: 900;
+      color: var(--navy-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toggle-honor-btn {
+      background: #eff6ff;
+      color: var(--navy-dark);
+      border: 1.5px solid #bfdbfe;
+      padding: 7px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+
+    .honor-body.collapsed {
+      display: none;
+    }
+
+    .progress-box {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      font-weight: 900;
+      color: var(--navy-dark);
+    }
+
+    .progress-count-pill {
+      background: #ffffff;
+      border: 1.5px solid #bfdbfe;
+      color: var(--royal-blue);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 900;
+    }
+
+    .progress-track {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--bright-blue), var(--sky-blue), var(--gold));
+      transition: width 0.35s ease;
+    }
+
+    .milestones-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .knights-section-title {
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: var(--navy-dark);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .knights-podium-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .podium-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: center;
+      min-height: 112px;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(15, 41, 107, 0.05);
+    }
+
+    .podium-card.first-rank {
+      border: 2px solid var(--gold-bright);
+      background: linear-gradient(135deg, #fffdf5 0%, #fef9c3 100%);
+    }
+
+    .podium-name {
+      font-size: 1.06rem;
+      font-weight: 900;
+      color: var(--text-main);
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .podium-empty-slot {
+      width: 100%;
+      flex: 1;
+      min-height: 30px;
+    }
+
+    .rank-medal {
+      font-size: 1.65rem;
+      line-height: 1;
+    }
+
+    /* الأيقونات الثلاث مستطيلات صغيرة وبجانب بعضها في صف واحد */
+    .summary-three-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .summary-stat-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 62px;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.08);
+    }
+
+    .summary-stat-card.green-tint {
+      border-color: #a7f3d0;
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+    }
+
+    .summary-stat-card.gold-tint {
+      border-color: #fde68a;
+      background: linear-gradient(135deg, #ffffff 0%, #fffbeb 100%);
+    }
+
+    .summary-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+
+    .summary-num {
+      font-size: 1.22rem;
+      font-weight: 900;
+      color: var(--navy-dark);
+      line-height: 1.25;
+    }
+
+    .summary-stat-card.green-tint .summary-num {
+      color: var(--emerald);
+    }
+
+    .summary-stat-card.gold-tint .summary-num {
+      color: var(--gold-text);
+    }
+
+    .summary-icon {
+      font-size: 1.35rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    /* واجهة لوحة إدارة المعلمة المدمجة */
+    .teacher-dashboard-section {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .teacher-dashboard-section.visible {
+      display: flex;
+    }
+
+    .admin-hero-card {
+      background: var(--surface);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .admin-hero-title {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--navy-dark);
+      margin-bottom: 4px;
+    }
+
+    .admin-hero-sub {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .admin-toolbar-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .admin-action-blue {
+      background: linear-gradient(135deg, var(--royal-blue), var(--bright-blue));
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.22);
+    }
+
+    .admin-action-indigo {
+      background: linear-gradient(135deg, var(--indigo-deep), var(--purple-royal));
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.22);
+    }
+
+    .admin-action-teal {
+      background: linear-gradient(135deg, #0369a1, #0284c7);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.22);
+    }
+
+    .admin-logout-btn {
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1.5px solid #cbd5e1;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .records-table-card {
+      background: var(--surface);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .records-table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .records-table-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--navy-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .table-quick-search {
+      width: 240px;
+      max-width: 100%;
+      padding: 9px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .table-quick-search:focus {
+      border-color: var(--royal-blue);
+    }
+
+    .roster-table-wrap {
+      overflow-x: auto;
+      border-radius: 16px;
+      border: 1px solid #dbeafe;
+    }
+
+    .roster-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .roster-table thead th {
+      background: #17357a;
+      color: #ffffff;
+      font-weight: 800;
+      padding: 13px 12px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .roster-table tbody td {
+      padding: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: center;
+      vertical-align: middle;
+      background: #ffffff;
+    }
+
+    .roster-table tbody tr:hover td {
+      background: #f8fbff;
+    }
+
+    .editable-name-input {
+      width: 100%;
+      max-width: 230px;
+      padding: 8px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-main);
+      text-align: right;
+    }
+
+    .editable-name-input:focus {
+      border-color: var(--royal-blue);
+      outline: none;
+    }
+
+    .row-award-btn {
+      background: linear-gradient(135deg, #f59e0b, #eab308);
+      color: #1e293b;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: 0 4px 10px rgba(245, 158, 11, 0.25);
+      margin-bottom: 6px;
+      width: 100%;
+    }
+
+    .row-cert-btn {
+      background: linear-gradient(135deg, var(--royal-blue), var(--bright-blue));
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 100%;
+    }
+
+    /* البحث والفلترة والمجموعات الرقمية في واجهة الطلاب */
+    .controls-card {
+      background: var(--surface);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .controls-top {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 15px;
+      border: 2px solid #bfdbfe;
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-weight: 700;
+      background: var(--surface-soft);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--royal-blue);
+      background: #ffffff;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      background: #eff6ff;
+      color: var(--navy-dark);
+      font-weight: 800;
+      font-size: 0.86rem;
+    }
+
+    .pill-btn.active {
+      background: linear-gradient(135deg, var(--navy-dark), var(--royal-blue));
+      color: #ffffff;
+    }
+
+    /* شبكة بطاقات الطلاب الـ 89 */
+    .students-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .student-tile {
+      background: var(--surface);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.06);
+      transition: transform 0.16s ease, border-color 0.2s ease;
+    }
+
+    .student-tile:hover {
+      transform: translateY(-3px);
+      border-color: var(--bright-blue);
+    }
+
+    .student-tile.recorded-tile {
+      border-color: #6ee7b7;
+      background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+    }
+
+    .tile-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tile-num {
+      background: #eff6ff;
+      color: var(--royal-blue);
+      font-weight: 900;
+      font-size: 0.82rem;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .tile-status {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .tile-status.done {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .tile-status.wait {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+
+    .tile-name {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .tile-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-height: 22px;
+    }
+
+    .tile-badge-chip {
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: var(--gold-soft);
+      color: var(--gold-text);
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .tile-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .tile-main-btn {
+      flex: 1;
+      background: linear-gradient(135deg, var(--royal-blue), var(--sky-blue));
+      color: #ffffff;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 0.84rem;
+    }
+
+    .like-only-btn {
+      background: #eff6ff;
+      color: var(--royal-blue);
+      border: 1.5px solid #bfdbfe;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      font-weight: 900;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .like-only-btn.liked {
+      background: #dbeafe;
+      border-color: var(--bright-blue);
+    }
+
+    /* الشريط السفلي في سطر واحد واضح وظاهر دائماً */
+    .bottom-footer {
+      flex-shrink: 0;
+      width: 100%;
+      background: #0d2254;
+      color: #ffffff;
+      padding: 14px 22px;
+      border-top: 3px solid #eab308;
+      box-shadow: 0 -8px 22px rgba(10, 24, 58, 0.22);
+      z-index: 20;
+    }
+
+    .footer-single-line {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 28px;
+      font-size: clamp(0.86rem, 1.5vw, 1rem);
+      font-weight: 800;
+      white-space: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .footer-single-line::-webkit-scrollbar {
+      display: none;
+    }
+
+    .footer-brand-first {
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+    .footer-credits-after {
+      color: #eab308;
+      font-weight: 800;
+    }
+
+    /* النوافذ المنبثقة */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      position: relative;
+      z-index: 1001;
+      background: #ffffff;
+      border-radius: var(--radius-xl);
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: var(--shadow-float);
+      border: 2px solid var(--border-light);
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid #e2e8f0;
+      margin-bottom: 16px;
+    }
+
+    .modal-top-title {
+      font-size: 1.22rem;
+      font-weight: 900;
+      color: var(--navy-dark);
+    }
+
+    .modal-close-x {
+      position: relative;
+      z-index: 1005;
+      flex-shrink: 0;
+      background: #f1f5f9;
+      color: #0f172a;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-weight: 900;
+      font-size: 1.1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #cbd5e1;
+    }
+
+    .modal-close-x:hover {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #fca5a5;
+    }
+
+    .field-select, .field-input, .field-textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid #cbd5e1;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    .reader-panel {
+      background: #f0f9ff;
+      border: 2px solid #bae6fd;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .reader-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .reader-passage {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 2.05;
+    }
+
+    .touch-sentence {
+      padding: 2px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .touch-sentence:hover {
+      background: #e0f2fe;
+    }
+
+    .touch-sentence.selected {
+      background: #fef08a;
+      color: #0f172a;
+    }
+
+    .recorder-studio {
+      background: #fffbeb;
+      border: 2px solid #fde68a;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .count-321 {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--royal-blue);
+      min-height: 42px;
+    }
+
+    .rec-clock {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--navy-dark);
+      margin: 4px 0 10px;
+    }
+
+    .mic-meter-bg {
+      height: 10px;
+      background: #fde68a;
+      border-radius: 999px;
+      overflow: hidden;
+      max-width: 340px;
+      margin: 0 auto 14px;
+    }
+
+    .mic-meter-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--bright-blue), var(--gold));
+      transition: width 0.08s linear;
+    }
+
+    .studio-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .btn-blue {
+      background: linear-gradient(135deg, var(--royal-blue), var(--sky-blue));
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+    }
+
+    .btn-red {
+      background: #dc2626;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+    }
+
+    .btn-green {
+      background: var(--emerald);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+    }
+
+    .btn-gray {
+      background: #e2e8f0;
+      color: #1e293b;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+    }
+
+    .locked-banner {
+      background: var(--emerald-soft);
+      border: 1.5px solid #6ee7b7;
+      color: #065f46;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    audio {
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    /* الأوسمة الأربعة: عنوان عريض وتحته وصف رفيع */
+    .four-badges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .badge-item-card {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      text-align: right;
+    }
+
+    .badge-item-card.active {
+      border-color: var(--gold);
+      background: #fffbeb;
+    }
+
+    .badge-bold-heading {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--navy-dark);
+      margin-bottom: 3px;
+    }
+
+    .badge-thin-subtitle {
+      font-size: 0.84rem;
+      font-weight: 400;
+      color: #475569;
+    }
+
+    .story-schedule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .schedule-row {
+      border: 1.5px solid var(--border-light);
+      border-radius: 16px;
+      padding: 12px 14px;
+      background: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .schedule-row.active-story {
+      border-color: var(--purple-royal);
+      background: #f5f3ff;
+    }
+
+    .feedback-note {
+      font-size: 0.88rem;
+      font-weight: 700;
+      min-height: 20px;
+      margin-bottom: 10px;
+    }
+
+    /* الشهادة القابلة للطباعة */
+    .cert-box {
+      border: 6px double var(--navy-dark);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      border-radius: 22px;
+      padding: 28px 22px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .cert-org {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--royal-blue);
+      margin-bottom: 6px;
+    }
+
+    .cert-title {
+      font-size: 1.82rem;
+      font-weight: 900;
+      color: var(--navy-dark);
+      margin-bottom: 10px;
+    }
+
+    .cert-student {
+      font-size: 1.52rem;
+      font-weight: 900;
+      color: var(--gold-text);
+      margin: 10px 0;
+    }
+
+    .cert-sigs {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1.5px solid #cbd5e1;
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-wrap: wrap;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2000;
+    }
+
+    @media (max-width: 768px) {
+      .header-grid {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .header-brand {
+        text-align: center;
+      }
+      .header-title {
+        justify-content: center;
+      }
+      .prep-box {
+        align-items: center;
+      }
+      .header-nav-stack {
+        flex-direction: row;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .summary-three-cards {
+        gap: 6px;
+      }
+      .summary-stat-card {
+        padding: 8px 8px;
+      }
+      .summary-label {
+        font-size: 0.7rem;
+      }
+      .summary-num {
+        font-size: 1.02rem;
+      }
+      .summary-icon {
+        font-size: 1.1rem;
+      }
+    }
+
+    @media print {
+      @page { size: A4 landscape; margin: 12mm; }
+      html, body { display:block !important; height:auto !important; min-height:0 !important; overflow:visible !important; background:white !important; }
+      body > :not(#certModal) { display:none !important; }
+      #certModal { display:block !important; position:static !important; background:none !important; padding:0 !important; backdrop-filter:none !important; }
+      #certModal .modal-dialog { display:block !important; width:100% !important; max-width:none !important; max-height:none !important; overflow:visible !important; padding:0 !important; border:0 !important; box-shadow:none !important; }
+      #certModal .no-print { display:none !important; }
+      #certPreviewArea, .cert-box { break-inside:avoid; page-break-inside:avoid; }
+      .cert-box { margin:0; padding:20px; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- 1. الترويسة العلوية -->
+  <header class="main-header">
+    <div class="header-grid">
+      <div class="header-brand">
+        <h1 class="header-title">مبادرة حكاية بصوتي 🎙️📚</h1>
+        <div class="prep-box">
+          <span>👩‍🏫 إعداد المعلمة: بدرية حكمي |</span>
+          <span class="prep-sub">🏫 مدرسة الإبداع للطفولة المبكرة</span>
+        </div>
+        <div class="star-badge-line">
+          <span class="star-pill">⭐ نجوم تضيء عالم القراءة</span>
+        </div>
+        <p class="header-motto">أقرأ بطلاقة.. وأحكي بثقة.. وأترك أثرا</p>
+      </div>
+
+      <div class="header-nav-stack">
+        <button class="nav-pill-btn active-view" id="studentsViewBtn" type="button" onclick="switchToStudentsView()">🧒 واجهة الطلاب (89)</button>
+        <button class="nav-pill-btn secondary" id="teacherViewBtn" type="button" onclick="openTeacherLoginOrDash()">👩‍🏫 لوحة المعلمة</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. الشريط المباشر بوميض دائري صغير وعبارة متحركة -->
+  <div class="live-ticker-bar">
+    <div class="live-ticker-inner">
+      <span class="live-badge-wrap">
+        <span class="live-pulse-dot"></span>
+        <span>مباشر</span>
+      </span>
+      <div class="marquee-viewport">
+        <div class="marquee-track">
+          🎉 أهلاً بكم في مبادرة حكاية بصوتي ! اختر بطاقتك من بين أبطال الصف الـ٨٩ وسجل حكايتك الآن ..
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="container content-wrapper">
+    <!-- عناصر الواجهة الأساسية (تُخفى عند الدخول إلى لوحة المعلمة) -->
+    <div id="studentHomeSections" style="display: flex; flex-direction: column; gap: 22px;">
+      <!-- 3. بطاقة القصة الإلزامية (مدة كل حكاية 3 أيام) -->
+      <section class="mandatory-hero-card">
+        <div class="stage-gold-pill" id="stageBadge">📌 القصة الإلزامية الحالية (المرحلة 1)</div>
+        <h2 class="mandatory-main-title" id="activeStoryTitle">1. الأرنب الذكي والسلحفاة المثابرة 🐇🐢</h2>
+        <p class="mandatory-sub-desc">مطلوب من جميع أبطال الصف (89 طالبًا) قراءة هذه القصة وتسجيلها بصوتهم الجميل قبل انتهاء المهلة!</p>
+
+        <div class="countdown-glass-box">
+          <div class="countdown-caption">⏳ تفتح القصة الإلزامية الجديدة بعد:</div>
+          <div class="countdown-digits" id="liveCountdown">02 يوم و 23 ساعة و 59 دقيقة و 60 ثانية</div>
+        </div>
+
+        <button class="open-interactive-reader-btn" id="openMandatoryReaderBtn" type="button" onclick="openStandaloneReader()">
+          📖 اقرأ القصة الإلزامية الآن (قارئ تفاعلي)
+        </button>
+      </section>
+
+      <!-- 4. لوحة الشرف وإنجاز أبطال الصف الثالث -->
+      <section class="honor-card" id="honorBoardSection">
+        <div class="honor-top-bar">
+          <h2 class="honor-heading">🏆 لوحة الشرف وإنجاز أبطال الصف الثالث</h2>
+          <button class="toggle-honor-btn" id="toggleHonorBtn" type="button" onclick="toggleHonorBoard()">طي / إظهار ▾</button>
+        </div>
+
+        <div class="honor-body" id="honorCollapsibleBody">
+          <div class="progress-box">
+            <div class="progress-head">
+              <span>🚀 مؤشر إنجاز الصف في تسجيل الحكايات:</span>
+              <span class="progress-count-pill" id="progressSummaryPill">0 من 89 بطلاً (0%)</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="classProgressFill"></div>
+            </div>
+            <div class="milestones-row">
+              <span>البداية 🌱</span>
+              <span>25% انطلاقة 🚀</span>
+              <span>50% نصف الطريق ⭐</span>
+              <span>75% تألق 🔥</span>
+              <span>100% أبطال القراءة 🏆</span>
+            </div>
+          </div>
+
+          <div class="knights-section-title">👑 فرسان الحكاية الأكثر تفاعلاً وأوسمة:</div>
+          <div class="knights-podium-grid" id="knightsPodium"></div>
+        </div>
+      </section>
+
+      <!-- 5. الأيقونات الثلاث مستطيلات صغيرة وبجانب بعضها -->
+      <section class="summary-three-cards" id="threeStatsSection">
+        <div class="summary-stat-card">
+          <div>
+            <div class="summary-label">إجمالي الأبطال</div>
+            <div class="summary-num">89</div>
+          </div>
+          <div class="summary-icon">🧒</div>
+        </div>
+
+        <div class="summary-stat-card green-tint">
+          <div>
+            <div class="summary-label">حكايات مسجلة</div>
+            <div class="summary-num" id="recordedTotalNum">0</div>
+          </div>
+          <div class="summary-icon">🎙️</div>
+        </div>
+
+        <div class="summary-stat-card gold-tint">
+          <div>
+            <div class="summary-label">مجموع الأوسمة</div>
+            <div class="summary-num" id="badgesTotalNum">0</div>
+          </div>
+          <div class="summary-icon">🏅</div>
+        </div>
+      </section>
+
+      <!-- البحث والفلترة والمجموعات الرقمية في واجهة الطلاب -->
+      <section class="controls-card" id="studentControlsSection">
+        <div class="controls-top">
+          <input type="text" id="studentSearchInput" class="search-input" placeholder="🔍 ابحث باسم الطالب أو رقمه (1 - 89)..." oninput="handleStudentSearchInput(this.value)" />
+          <div class="filter-pills">
+            <button class="pill-btn active" data-filter="all" type="button" onclick="setStatusFilter('all', this)">الكل (89)</button>
+            <button class="pill-btn" data-filter="recorded" type="button" onclick="setStatusFilter('recorded', this)">تم التسجيل</button>
+            <button class="pill-btn" data-filter="pending" type="button" onclick="setStatusFilter('pending', this)">بانتظار التسجيل</button>
+            <button class="pill-btn" data-filter="awarded" type="button" onclick="setStatusFilter('awarded', this)">الحاصلون على أوسمة</button>
+          </div>
+        </div>
+
+        <div class="filter-pills">
+          <button class="pill-btn active" data-range="all" type="button" onclick="setRangeFilter('all', this)">جميع الأرقام</button>
+          <button class="pill-btn" data-range="1-30" type="button" onclick="setRangeFilter('1-30', this)">1 - 30</button>
+          <button class="pill-btn" data-range="31-60" type="button" onclick="setRangeFilter('31-60', this)">31 - 60</button>
+          <button class="pill-btn" data-range="61-89" type="button" onclick="setRangeFilter('61-89', this)">61 - 89</button>
+        </div>
+      </section>
+
+      <!-- شبكة بطاقات الطلاب الـ 89 -->
+      <section class="students-grid" id="studentsCardsGrid"></section>
+    </div>
+
+    <!-- واجهة لوحة إدارة المعلمة المدمجة -->
+    <section class="teacher-dashboard-section" id="teacherDashboardSection">
+      <div class="admin-hero-card">
+        <h2 class="admin-hero-title">لوحة إدارة مبادرة "حكاية بصوتي"</h2>
+        <p class="admin-hero-sub">متابعة أبطال الصف الـ 89، منح الأوسمة، وإصدار الشهادات</p>
+
+        <div class="admin-toolbar-row">
+          <button class="admin-action-blue" id="dashManageNamesBtn" type="button" onclick="openNamesManagerModal()">📝 إدارة وتصدير الأسماء (89)</button>
+          <button class="admin-action-indigo" id="dashManageStoriesBtn" type="button" onclick="openStoriesManagerModal()">📚 إدارة القصص الإلزامية (3 أيام)</button>
+          <button class="admin-action-teal" id="dashSchoolSettingsBtn" type="button" onclick="openSchoolSettingsModal()">⚙️ إعدادات المدرسة والرمز</button>
+        </div>
+
+        <div>
+          <button class="admin-logout-btn" id="dashLogoutBtn" type="button" onclick="logoutTeacherDashboard()">خروج 🔒</button>
+        </div>
+      </div>
+
+      <div class="records-table-card">
+        <div class="records-table-header">
+          <h3 class="records-table-title">📋 سجل الطلاب والتسجيلات (89 طالباً)</h3>
+          <input type="text" id="rosterQuickSearch" class="table-quick-search" placeholder="بحث سريع في الجدول" oninput="handleRosterQuickSearch(this.value)" />
+        </div>
+
+        <div class="roster-table-wrap">
+          <table class="roster-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>اسم الطالب (قابل للتعديل)</th>
+                <th>الحكاية والتسجيل</th>
+                <th>الأوسمة والتعزيز</th>
+                <th>التفاعل</th>
+                <th>إجراءات المعلمة</th>
+              </tr>
+            </thead>
+            <tbody id="rosterTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- الشريط السفلي في سطر واحد مطابق للصورة والمواصفات -->
+  <footer class="bottom-footer" id="mainFooter">
+    <div class="footer-single-line" id="footerMetaText">
+      <span class="footer-brand-first">مبادرة حكاية بصوتي 📚🎙️ — نجوم تضيء عالم القراءة</span>
+      <span class="footer-credits-after" id="footerCreditsSpan">إعداد المعلمة: بدرية حكمي | مديرة المدرسة: غادة أبو راسين</span>
+    </div>
+  </footer>
+
+  <!-- نافذة القارئ التفاعلي للقصة الإلزامية -->
+  <div class="modal-backdrop" id="interactiveReaderModal" onclick="handleBackdropClose(event, 'interactiveReaderModal')">
+    <div class="modal-dialog" onclick="event.stopPropagation()">
+      <div class="modal-top">
+        <h3 class="modal-top-title" id="readerModalTitle">📖 القارئ التفاعلي</h3>
+        <button class="modal-close-x" id="closeReaderModal" type="button" aria-label="إغلاق" onclick="closeModal('interactiveReaderModal')">✕</button>
+      </div>
+      <div class="reader-bar">
+        <span style="font-weight: 800; color: var(--royal-blue);">اضغط على أي جملة لتظليلها أثناء القراءة:</span>
+        <div style="display: flex; gap: 6px;">
+          <button class="pill-btn" type="button" onclick="stepReaderFont(0.14)">تكبير الخط +</button>
+          <button class="pill-btn" type="button" onclick="stepReaderFont(-0.14)">تصغير الخط -</button>
+        </div>
+      </div>
+      <div class="reader-panel">
+        <div class="reader-passage" id="standaloneReaderPassage"></div>
+      </div>
+      <div style="text-align: left;">
+        <button class="btn-blue" id="closeReaderBtnBottom" type="button" onclick="closeModal('interactiveReaderModal')">إغلاق القارئ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة الطالب -->
+  <div class="modal-backdrop" id="studentModal" onclick="handleBackdropClose(event, 'studentModal')">
+    <div class="modal-dialog" onclick="event.stopPropagation()">
+      <div class="modal-top">
+        <h3 class="modal-top-title" id="studentModalHeading"></h3>
+        <button class="modal-close-x" id="closeStudentModal" type="button" aria-label="إغلاق" onclick="closeModal('studentModal')">✕</button>
+      </div>
+      <div id="studentModalContent"></div>
+    </div>
+  </div>
+
+  <!-- نافذة تسجيل دخول المعلمة -->
+  <div class="modal-backdrop" id="teacherPinModal" onclick="handleBackdropClose(event, 'teacherPinModal')">
+    <div class="modal-dialog" style="max-width: 460px;" onclick="event.stopPropagation()">
+      <div class="modal-top">
+        <h3 class="modal-top-title">🔐 دخول لوحة المعلمة</h3>
+        <button class="modal-close-x" id="closeTeacherPinModal" type="button" aria-label="إغلاق" onclick="closeTeacherPinModalBox()">✕</button>
+      </div>
+      <p style="margin-bottom: 10px; font-weight: 800;">أدخلي البريد الإلكتروني وكلمة مرور حساب Supabase Authentication:</p>
+      <input type="email" id="teacherEmailInput" class="field-input" placeholder="البريد الإلكتروني" /><input type="password" id="teacherPinInput" class="field-input" placeholder="كلمة المرور" onkeydown="if(event.key==='Enter') verifyTeacherPin()" />
+      <div id="teacherCaptcha" style="margin: 8px 0; overflow-x:auto"></div>
+      <div class="feedback-note" id="teacherPinMsg" style="color: #dc2626;"></div>
+      <button class="btn-blue" id="teacherPinSubmit" type="button" onclick="verifyTeacherPin()">دخول إلى اللوحة</button>
+    </div>
+  </div>
+
+  <!-- نافذة أوسمة الطالب للمعلمة (الأوسمة الأربعة فقط بدون مساحة تعزيز كتابية) -->
+  <div class="modal-backdrop" id="awardModal" onclick="handleBackdropClose(event, 'awardModal')">
+    <div class="modal-dialog" onclick="event.stopPropagation()">
+      <div class="modal-top">
+        <h3 class="modal-top-title" id="awardModalTitle">🏅 الأوسمة والتعزيز</h3>
+        <button class="modal-close-x" id="closeAwardModal" type="button" aria-label="إغلاق" onclick="closeModal('awardModal')">✕</button>
+      </div>
+      <div id="awardModalBody"></div>
+    </div>
+  </div>
+
+  <!-- نافذة إدارة وتصدير الأسماء (89) -->
+  <div class="modal-backdrop" id="namesManagerModal" onclick="handleBackdropClose(event, 'namesManagerModal')">
+    <div class="modal-dialog" onclick="event.stopPropagation()">
+      <div class="modal-top">
+        <h3 class="modal-top-title">📝 إدارة وتصدير الأسماء (89)</h3>
+        <button class="modal-close-x" id="closeNamesModal" type="button" aria-label="إغلاق" onclick="closeModal('namesManagerModal')">✕</button>
+      </div>
+      <p class="badge-thin-subtitle" style="margin-bottom: 10px;">
+        يمكنكِ نسخ أو تعديل قائمة الأسماء الـ 89 (اسم واحد في كل سطر) أو تصديرها:
+      </p>
+      <textarea id="namesBulkTextarea" rows="10" class="field-textarea"></textarea>
+      <div class="feedback-note" id="namesManagerMsg"></div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button class="btn-blue" id="saveNamesBulkBtn" type="button" onclick="saveBulkNames()">💾 حفظ الأسماء</button>
+        <button class="btn-green" id="exportNamesTxtBtn" type="button" onclick="exportNamesFile()">⬇️ تصدير قائمة الأسماء</button>
+        <button class="btn-gray" id="resetNamesDefaultBtn" type="button" onclick="resetDefaultNames()">استعادة القائمة الافتراضية</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إدارة القصص الإلزامية (تفتح كل 3 أيام) -->
+  <div class="modal-backdrop" id="storiesManagerModal" onclick="handleBackdropClose(event, 'storiesManagerModal')">
+    <div class="modal-dialog" onclick="event.stopPropagation()">
+      <div class="modal-top">
+        <h3 class="modal-top-title">📚 إدارة القصص الإلزامية (تفتح كل 3 أيام)</h3>
+        <button class="modal-close-x" id="closeStoriesModal" type="button" aria-label="إغلاق" onclick="closeModal('storiesManagerModal')">✕</button>
+      </div>
+
+      <div class="reader-panel" style="margin-bottom: 14px;">
+        <div style="font-weight: 900; color: var(--navy-dark); margin-bottom: 6px;" id="activeStoryScheduleLabel"></div>
+        <p class="badge-thin-subtitle" style="margin-bottom: 12px;">
+          مدة كل حكاية 3 أيام، ولا تفتح القصة الثانية تلقائيًا إلا بعد انتهاء المدة:
+        </p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn-blue" id="nextMandatoryStoryBtn" type="button" onclick="handleNextStoryClick()">⏭️ فتح القصة الإلزامية التالية الآن</button>
+          <button class="btn-gray" id="resetThreeDayTimerBtn" type="button" onclick="handleResetTimerClick()">🔄 إعادة ضبط عداد الـ 3 أيام للقصة الحالية</button>
+        </div>
+      </div>
+
+      <div class="recorder-studio" style="text-align: right; margin-bottom: 14px;">
+        <div style="font-weight: 900; color: var(--navy-dark); margin-bottom: 8px;">➕ إضافة قصة إلزامية جديدة للقائمة:</div>
+        <input type="text" id="newScheduleTitle" class="field-input" placeholder="عنوان القصة الجديدة..." />
+        <textarea id="newScheduleText" rows="3" class="field-textarea" placeholder="نص القصة المشكّل ليقرأه الطلاب..."></textarea>
+        <div class="feedback-note" id="scheduleFeedback"></div>
+        <button class="btn-green" id="addScheduleStoryBtn" type="button" onclick="addScheduledStory()">إضافة القصة للقائمة 📚</button>
+      </div>
+
+      <div style="font-weight: 900; color: var(--navy-dark); margin-bottom: 6px;">جدول القصص الإلزامية المبرمجة:</div>
+      <div class="story-schedule-list" id="storyScheduleList"></div>
+    </div>
+  </div>
+
+  <!-- نافذة إعدادات المدرسة والرمز -->
+  <div class="modal-backdrop" id="schoolSettingsModal" onclick="handleBackdropClose(event, 'schoolSettingsModal')">
+    <div class="modal-dialog" style="max-width: 520px;" onclick="event.stopPropagation()">
+      <div class="modal-top">
+        <h3 class="modal-top-title">⚙️ إعدادات المدرسة والرمز</h3>
+        <button class="modal-close-x" id="closeSchoolSettingsModal" type="button" aria-label="إغلاق" onclick="closeModal('schoolSettingsModal')">✕</button>
+      </div>
+      <label style="font-weight: 800; display: block; margin-bottom: 6px;">كلمة المرور تُدار من Supabase:</label>
+      <input type="text" id="settingsPinInput" class="field-input" placeholder="اكتبي الرمز الجديد" />
+      <label style="font-weight: 800; display: block; margin-bottom: 6px;">اسم مديرة المدرسة في الشهادة والتذييل:</label>
+      <input type="text" id="settingsPrincipalInput" class="field-input" />
+      <div class="feedback-note" id="settingsFeedback" style="color: #059669;"></div>
+      <button class="btn-blue" id="saveSettingsBtn" type="button" onclick="saveSchoolSettings()">حفظ الإعدادات</button>
+    </div>
+  </div>
+
+  <!-- نافذة معاينة وطباعة الشهادة -->
+  <div class="modal-backdrop" id="certModal" onclick="handleBackdropClose(event, 'certModal')">
+    <div class="modal-dialog" onclick="event.stopPropagation()">
+      <div class="modal-top no-print">
+        <h3 class="modal-top-title">🏅 شهادة شكر وتقدير</h3>
+        <button class="modal-close-x" id="closeCertModal" type="button" aria-label="إغلاق" onclick="closeModal('certModal')">✕</button>
+      </div>
+      <div id="certPreviewArea"></div>
+      <div class="no-print" style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;">
+        <button class="btn-blue" onclick="window.print()" type="button">🖨️ طباعة الشهادة</button>
+        <button class="btn-gray" id="closeCertBtnBottom" type="button" onclick="closeModal('certModal')">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://js.hcaptcha.com/1/api.js?render=explicit&hl=ar" async defer></script>
+  <script>
+    /* قائمة الطلاب الـ 89 المرتبة */
+    const DEFAULT_STUDENTS_89 = Array.from({length:89}, (_,i)=>`الطالب ${i+1}`);
+
+    /* بطاقات الأوسمة الأربعة: عنوان عريض وتحته وصف رفيع */
+    const BADGES_CATALOG = [
+      {
+        id: "confident",
+        title: "وسام القارئ الواثق 🌟",
+        desc: "لمن يقرأ بثقة ووضوح"
+      },
+      {
+        id: "voice",
+        title: "صاحب الصوت الجميل 🏆",
+        desc: "لمن يوظف التنغيم بصورة مميزة"
+      },
+      {
+        id: "growth",
+        title: "نجم التطور ⭐️",
+        desc: "لمن يظهر تحسنا ملحوظا"
+      },
+      {
+        id: "fluent",
+        title: "القارئ الطليق 📖",
+        desc: "لمن يقرأ بطلاقة وسلامة"
+      }
+    ];
+
+    /* القصص الخمس المشكّلة المعتمدة */
+    const DEFAULT_STORIES = [
+      {
+        id: "story_1",
+        title: "1. الأرنب الذكي والسلحفاة المثابرة 🐇🐢",
+        text: "فِي غَابَةٍ خَضْرَاءَ جَمِيلَةٍ، تَحَدَّى أَرْنَبٌ سَرِيعٌ سُلْحَفَاةً صَبُورَةً فِي سِبَاقِ الْجَرْيِ. قَفَزَ الْأَرْنَبُ بِسُرْعَةٍ ثُمَّ نَامَ تَحْتَ ظِلِّ شَجَرَةٍ، بَيْنَمَا وَاصَلَتِ السُّلْحَفَاةُ سَيْرَهَا بِثَبَاتٍ وَمُثَابَرَةٍ حَتَّى وَصَلَتْ إِلَى خَطِّ النِّهَايَةِ أَوَّلًا."
+      },
+      {
+        id: "story_2",
+        title: "2. سر الشجرة الطيبة في قريتنا 🌳✨",
+        text: "فِي وَسَطِ الْقَرْيَةِ وَقَفَتْ شَجَرَةٌ كَبِيرَةٌ تُظِلُّ الْمَارَّةَ وَتُغَرِّدُ فَوْقَ أَغْصَانِهَا الْعَصَافِيرُ. كَانَ الْأَطْفَالُ يَسْقُونَهَا كُلَّ صَبَاحٍ، فَأَهْدَتْهُمْ ثِمَارًا لَذِيذَةً وَهَوَاءً نَقِيًّا جَمِيلًا."
+      },
+      {
+        id: "story_3",
+        title: "3. رحلة قطرة ماء إلى السحاب 💧☁️",
+        text: "خَرَجَتْ قَطْرَةُ مَاءٍ صَغِيرَةٌ مِنْ بَحْرٍ وَاسِعٍ، وَمَعَ دِفْءِ الشَّمْسِ صَعِدَتْ إِلَى الْأَعَالِي لِتُصْبِحَ سَحَابَةً بَيْضَاءَ. ثُمَّ عَادَتْ غَيْثًا مُبَارَكًا يَرْوِي الْأَرْضَ وَيُحْيِي الزَّرْعَ."
+      },
+      {
+        id: "story_4",
+        title: "4. الصديقان والعصفور الصغير 🐦💛",
+        text: "وَجَدَ صَدِيقَانِ عُصْفُورًا صَغِيرًا سَقَطَ مِنْ عُشِّهِ وَلَمْ يَقْوَ عَلَى الطَّيَرَانِ. قَدَّمَا لَهُ الْحَبَّ وَالْمَاءَ وَاعْتَنَيَا بِهِ بِرِفْقٍ حَتَّى قَوِيَتْ أَجْنِحَتُهُ وَعَادَ يُغَرِّدُ بِسَعَادَةٍ."
+      },
+      {
+        id: "story_5",
+        title: "5. مغامرة كتاب في مكتبة المدرسة 📚🚀",
+        text: "فَتَحَ طَالِبٌ مُجْتَهِدٌ كِتَابًا مُصَوَّرًا فِي مَكْتَبَةِ الْمَدْرَسَةِ، فَانْطَلَقَ بِخَيَالِهِ فِي رِحْلَةٍ شَيِّقَةٍ بَيْنَ الْعُلُومِ وَالْقِصَصِ النَّافِعَةِ الَّتِي تُنِيرُ الْعُقُولَ."
+      }
+    ];
+
+    const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
+    const MAX_RECORD_SECONDS = 90; // دقيقة ونصف (01:30)
+    const STORAGE_KEY = "hikaya_bisawti_cloud_v1";
+
+    function playCelebrationTone() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(783.99, ctx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+      } catch (e) {}
+    }
+
+    function triggerConfetti() {
+      const canvas = document.getElementById("confettiCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const palette = ["#1d4ed8", "#0284c7", "#fbbf24", "#059669", "#4f46e5"];
+      const particles = Array.from({ length: 55 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 90,
+        w: 6 + Math.random() * 7,
+        h: 4 + Math.random() * 5,
+        vy: 2.6 + Math.random() * 4,
+        vx: -1.6 + Math.random() * 3.2,
+        rot: Math.random() * Math.PI,
+        vRot: -0.12 + Math.random() * 0.24,
+        color: palette[Math.floor(Math.random() * palette.length)]
+      }));
+
+      let step = 0;
+      function renderFrame() {
+        step += 1;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        if (step < 70) {
+          requestAnimationFrame(renderFrame);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      renderFrame();
+    }
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const names = Array.isArray(parsed.studentsNames) && parsed.studentsNames.length === 89
+            ? parsed.studentsNames
+            : [...DEFAULT_STUDENTS_89];
+          return {
+            teacherPass: parsed.teacherPass || "1234",
+            principalName: parsed.principalName || "غادة أبو راسين",
+            studentsNames: names,
+            stories: Array.isArray(parsed.stories) && parsed.stories.length ? parsed.stories : DEFAULT_STORIES,
+            activeStoryId: parsed.activeStoryId || DEFAULT_STORIES[0].id,
+            cycleStart: parsed.cycleStart || Date.now(),
+            stageNumber: parsed.stageNumber || 1,
+            students: parsed.students || {}
+          };
+        }
+      } catch (e) {}
+
+      return {
+        teacherPass: "1234",
+        principalName: "غادة أبو راسين",
+        studentsNames: [...DEFAULT_STUDENTS_89],
+        stories: DEFAULT_STORIES,
+        activeStoryId: DEFAULT_STORIES[0].id,
+        cycleStart: Date.now(),
+        stageNumber: 1,
+        students: {}
+      };
+    }
+
+    const sb = window.supabase?.createClient('https://tlftmerarnkezowgxwku.supabase.co','sb_publishable_Oq-c0d02WmrWlURqbNNnrQ_YQ3d25X0');
+    const captchaSitekey = '962c882c-4ea6-4e7c-95de-30622fb06614';
+    function captchaToken(id) {
+      const el = document.getElementById(id);
+      if (!el || !window.hcaptcha?.render) throw new Error('تعذر تحميل التحقق الأمني، انتظري قليلاً ثم أعيدي المحاولة.');
+      if (el.dataset.widget === undefined) {
+        el.dataset.widget = String(window.hcaptcha.render(el, {sitekey: captchaSitekey}));
+      }
+      const token = window.hcaptcha.getResponse(Number(el.dataset.widget));
+      if (!token) throw new Error('أكملي التحقق الأمني الظاهر ثم اضغطي الزر مرة أخرى.');
+      return token;
+    }
+    function resetCaptcha(id) {
+      const el = document.getElementById(id);
+      if (el?.dataset.widget !== undefined) {
+        try { window.hcaptcha.reset(Number(el.dataset.widget)); } catch(e) {}
+      }
+    }
+    const teacherId = 'f6797e3e-360a-47c6-94de-12416389d347';
+    let appState = loadAppState();
+    let cloudBusy = false;
+    let cloudArchive = [];
+    function esc(v) { return String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    async function loadCloudRecordings(teacher=false) {
+      const {data: approvals,error: ae}=await sb.from('hikaya_approved_recordings').select('object_path');
+      if(ae) throw ae;
+      const approved=new Set(approvals.map(x=>x.object_path));
+      const paths=new Set(approved);
+      if(teacher){
+        const {data:roots,error}=await sb.storage.from('recordings').list('',{limit:1000});
+        if(error) throw error;
+        for(const root of roots.filter(x=>!x.id && /^[a-f0-9-]{36}$/i.test(x.name))){
+          const {data,error}=await sb.storage.from('recordings').list(root.name,{limit:1000});
+          if(error) throw error;
+          for(const f of data) paths.add(root.name+'/'+f.name);
+        }
+      }
+      const found=[];
+      for(const path of paths){
+        const m=/^[a-f0-9-]{36}\/(\d+)-(\d+)-(story_\d+)-[a-f0-9-]+\.(webm|mp4|ogg|wav)$/i.exec(path);
+        if(!m || +m[1]<1 || +m[1]>89) continue;
+        found.push({num:+m[1],stage:m[2],storyId:m[3],storyTitle:appState.stories.find(x=>x.id===m[3])?.title || m[3],path,approved:approved.has(path)});
+      }
+      cloudArchive=found;
+      for(const st of Object.values(appState.students)) st.recordingsByStage={};
+      for(const r of found) getStudentData(r.num).recordingsByStage[r.stage]=r;
+    }
+    async function playCloud(path,button){
+      button.disabled=true;
+      try { const {data,error}=await sb.storage.from('recordings').createSignedUrl(path,120); if(error) throw error;
+        const audio=document.createElement('audio'); audio.controls=true; audio.src=data.signedUrl; button.replaceWith(audio); audio.play().catch(()=>{});
+      } catch(e){alert('تعذر الاستماع: '+e.message);button.disabled=false;}
+    }
+    function audioButton(r){return `<button class="btn-blue" onclick="playCloud('${esc(r.path)}',this)">🎧 تشغيل</button>`;}
+    async function deleteRecording(path, button){
+      if(!isTeacherLoggedIn) return;
+      const {data:{session}}=await sb.auth.getSession();
+      if(session?.user?.id!==teacherId) return;
+      if(!cloudArchive.some(r=>r.path===path)) return;
+      if(!confirm('حذف هذا التسجيل نهائياً؟ سيختفي من المكتبة ويمكن للطالب إعادة التسجيل إذا لم توجد مشاركة أخرى للمرحلة.')) return;
+      button.disabled=true;
+      try {
+        const {error:approvalError}=await sb.from('hikaya_approved_recordings').delete().eq('object_path',path);
+        if(approvalError) throw approvalError;
+        const {data,error}=await sb.storage.from('recordings').remove([path]);
+        if(error) throw error;
+        if(!data?.length) throw Error('لم يؤكد التخزين حذف الملف. تحققي من صلاحية الحذف للمعلمة.');
+        closeModal('awardModal');
+        await loadShared(true); await loadCloudRecordings(true); refreshAllViews(); renderCloudLibrary();
+        alert('تم حذف التسجيل.');
+      } catch(e) {
+        alert('تعذر إكمال الحذف: '+e.message+' — قد يكون النشر ألغي بالفعل.');
+        try {await loadShared(true);await loadCloudRecordings(true);refreshAllViews();renderCloudLibrary();}catch(_){}
+      } finally {button.disabled=false;}
+    }
+    function deleteAudioButton(r){return `<button class="btn-red" type="button" onclick="deleteRecording('${esc(r.path)}',this)">🗑️ حذف التسجيل</button>`;}
+    async function toggleApproval(path,approved){
+      if(!isTeacherLoggedIn) return;
+      if(!approved && !confirm('هل توجد موافقة على نشر صوت الطالب لكل من يملك الرابط؟')) return;
+      const q=sb.from('hikaya_approved_recordings');
+      const {error}=await (approved?q.delete().eq('object_path',path):q.insert({object_path:path}));
+      if(error){alert(error.message);return;}
+      await loadShared(true);await loadCloudRecordings(true);refreshAllViews();renderCloudLibrary();
+    }
+    function renderCloudLibrary(){
+      const el=document.getElementById('cloudLibrary'); if(!el)return;
+      const teacher=document.getElementById('teacherDashboardSection').classList.contains('visible') && isTeacherLoggedIn;
+      el.innerHTML='<h3>🎧 مكتبة التسجيلات '+(teacher?'— إدارة الاعتماد':'المعتمدة')+'</h3><button class="btn-blue" onclick="refreshCloudLibrary()">تحديث التسجيلات</button>'+cloudArchive.filter(r=>teacher||r.approved).map(r=>`<div style="padding:10px;border-bottom:1px solid #ddd">${esc(appState.studentsNames[r.num-1])} — المرحلة ${esc(r.stage)} — ${esc(r.storyTitle)} ${audioButton(r)} ${teacher?`<button class="btn-green" onclick="toggleApproval('${esc(r.path)}',${r.approved})">${r.approved?'إلغاء النشر':'اعتماد ونشر'}</button> ${deleteAudioButton(r)}`:''}</div>`).join('');
+    }
+    async function refreshCloudLibrary(){try{await loadShared(isTeacherLoggedIn);await loadCloudRecordings(isTeacherLoggedIn);refreshAllViews();renderCloudLibrary();}catch(e){alert('تعذر تحديث التسجيلات: '+e.message);}}
+    let isTeacherLoggedIn = false;
+
+    function saveAppState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState, (k,v)=>k === "audioBase64" ? undefined : v));
+      } catch (e) {}
+    }
+
+    function syncFooterText() {
+      const creditsEl = document.getElementById("footerCreditsSpan");
+      if (creditsEl) {
+        creditsEl.textContent = `إعداد المعلمة: بدرية حكمي | مديرة المدرسة: ${appState.principalName}`;
+      }
+    }
+
+    /* إدارة فتح وإغلاق جميع النوافذ المنبثقة بشكل موحد وموثوق */
+    function openModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.classList.add("open");
+      }
+    }
+
+    function closeModal(modalId) {
+      if (modalId === "studentModal") {
+        cleanupRecorderTimers();
+        draftAudioBase64 = null;
+        recSeconds = 0;
+        openedStudentNum = null;
+      }
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.classList.remove("open");
+      }
+    }
+
+    function handleBackdropClose(event, modalId) {
+      if (event.target && event.target.id === modalId) {
+        closeModal(modalId);
+      }
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        ["certModal", "schoolSettingsModal", "storiesManagerModal", "namesManagerModal", "awardModal", "teacherPinModal", "studentModal", "interactiveReaderModal"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el && el.classList.contains("open")) {
+            closeModal(id);
+          }
+        });
+      }
+    });
+
+    function getStudentData(num) {
+      const key = String(num);
+      if (!appState.students[key]) {
+        appState.students[key] = {
+          likes: 0,
+          liked: false,
+          badgesByStage: {},
+          recordingsByStage: {}
+        };
+      }
+      if (!appState.students[key].badgesByStage) {
+        appState.students[key].badgesByStage = {};
+      }
+      return appState.students[key];
+    }
+
+    function getCurrentStageRecording(num) {
+      const sData = getStudentData(num);
+      const r=sData.recordingsByStage[String(appState.stageNumber)]; return r && (r.approved || (isTeacherLoggedIn && document.getElementById("teacherDashboardSection").classList.contains("visible"))) ? r : null;
+    }
+
+    function getCurrentStageBadges(num) {
+      const sData = getStudentData(num);
+      return sData.badgesByStage[String(appState.stageNumber)] || [];
+    }
+
+    function getAllEarnedBadgesCount() {
+      let sum = 0;
+      appState.studentsNames.forEach((_, idx) => {
+        const sData = getStudentData(idx + 1);
+        Object.values(sData.badgesByStage || {}).forEach(arr => {
+          if (Array.isArray(arr)) sum += arr.length;
+        });
+      });
+      return sum;
+    }
+
+    function hasTeacherEvaluatedCurrentRecording(num) {
+      const rec = getCurrentStageRecording(num);
+      const badges = getCurrentStageBadges(num);
+      return Boolean(rec && rec.approved && Array.isArray(badges) && badges.length > 0);
+    }
+
+    function getActiveMandatoryStory() {
+      return appState.stories.find(s => s.id === appState.activeStoryId) || appState.stories[0];
+    }
+
+    async function advanceToNextStoryCycle() {
+      const idx = appState.stories.findIndex(s => s.id === appState.activeStoryId);
+      const nextIdx = (idx + 1) % appState.stories.length;
+      if(!await setSettings({active_story_id:appState.stories[nextIdx].id,stage_number:appState.stageNumber+1,cycle_start:new Date().toISOString()})) return false;
+      saveAppState();
+      refreshAllViews();
+    }
+
+    async function resetThreeDayCycle() {
+      if(!await setSettings({cycle_start:new Date().toISOString()})) return false;
+      saveAppState();
+      updateCountdownClock();
+      return true;
+    }
+
+    /* لا تفتح القصة الثانية تلقائياً إلا بعد انتهاء مدة الـ 3 أيام كاملة */
+    function checkAutoThreeDayCycle() {
+      if(!sharedReady) return;
+      const now = Date.now();
+      let updated = false;
+      while (now - appState.cycleStart >= THREE_DAYS_MS) {
+        appState.cycleStart += THREE_DAYS_MS;
+        appState.stageNumber += 1;
+        const idx = appState.stories.findIndex(s => s.id === appState.activeStoryId);
+        const nextIdx = (idx + 1) % appState.stories.length;
+        appState.activeStoryId = appState.stories[nextIdx].id;
+        updated = true;
+      }
+      if (updated) {
+        saveAppState();
+        refreshAllViews();
+      }
+    }
+
+    function updateCountdownClock() {
+      checkAutoThreeDayCycle();
+      const activeStory = getActiveMandatoryStory();
+      const stageBadge = document.getElementById("stageBadge");
+      const activeTitle = document.getElementById("activeStoryTitle");
+      const clockEl = document.getElementById("liveCountdown");
+
+      if (stageBadge) stageBadge.textContent = `📌 القصة الإلزامية الحالية (المرحلة ${appState.stageNumber})`;
+      if (activeTitle) activeTitle.textContent = activeStory.title;
+
+      const remMs = Math.max(0, THREE_DAYS_MS - (Date.now() - appState.cycleStart));
+      const totalSeconds = Math.ceil(remMs / 1000);
+
+      let days = Math.floor(totalSeconds / 86400);
+      let remAfterDays = totalSeconds % 86400;
+      let hours = Math.floor(remAfterDays / 3600);
+      let remAfterHours = remAfterDays % 3600;
+      let mins = Math.floor(remAfterHours / 60);
+      let secs = remAfterHours % 60;
+
+      // عرض 02 يوم و 23 ساعة و 59 دقيقة و 60 ثانية عند بداية الدورة الجديدة (3 أيام = 259200 ثانية)
+      if (totalSeconds >= 259200) {
+        days = 2;
+        hours = 23;
+        mins = 59;
+        secs = 60;
+      }
+
+      const dStr = String(days).padStart(2, "0");
+      const hStr = String(hours).padStart(2, "0");
+      const mStr = String(mins).padStart(2, "0");
+      const sStr = String(secs).padStart(2, "0");
+
+      if (clockEl) {
+        clockEl.textContent = `${dStr} يوم و ${hStr} ساعة و ${mStr} دقيقة و ${sStr} ثانية`;
+      }
+    }
+
+    /* لوحة الشرف وفرسان الحكاية: الأوسمة الذهبية والفضية والبرونزية بالأعلى وتحتها مساحة فارغة، ولا يظهر اسم الطالب إلا بعد تسجيل 3 قصص فأكثر */
+    function countStudentTotalRecordings(sData) {
+      const recMap = sData.recordingsByStage || {};
+      return sData.approvedCount || 0;
+    }
+
+    function renderHonorAndStats() {
+      const total = appState.studentsNames.length;
+      let recordedCount = 0;
+      const eligibleKnights = [];
+
+      appState.studentsNames.forEach((name, idx) => {
+        const num = idx + 1;
+        const sData = getStudentData(num);
+        if (getCurrentStageRecording(num)) recordedCount += 1;
+
+        const recordedStoriesCount = countStudentTotalRecordings(sData);
+        const totalStudentBadges = Object.values(sData.badgesByStage || {}).reduce(
+          (acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0),
+          0
+        );
+        const likesCount = sData.likes || 0;
+
+        if (recordedStoriesCount >= 3) {
+          eligibleKnights.push({
+            num,
+            name,
+            score: recordedStoriesCount * 100000 + Math.min(likesCount,9999), count: recordedStoriesCount
+          });
+        }
+      });
+
+      eligibleKnights.sort((a, b) => b.score - a.score || a.num - b.num);
+      const topThreeSlots = [
+        eligibleKnights[0] || null,
+        eligibleKnights[1] || null,
+        eligibleKnights[2] || null
+      ];
+
+      const pct = Math.round((recordedCount / total) * 100);
+      document.getElementById("progressSummaryPill").textContent = `${recordedCount} من ${total} بطلاً (${pct}%)`;
+      document.getElementById("classProgressFill").style.width = `${pct}%`;
+      document.getElementById("recordedTotalNum").textContent = recordedCount;
+      document.getElementById("badgesTotalNum").textContent = getAllEarnedBadgesCount();
+
+      const medals = ["🥇", "🥈", "🥉"];
+      document.getElementById("knightsPodium").innerHTML = topThreeSlots.map((item, i) => `
+        <div class="podium-card ${i === 0 ? "first-rank" : ""}">
+          <div class="rank-medal">${item ? medalText(item.count) : medals[i]}</div>
+          ${item
+            ? `<div class="podium-name">${esc(item.name)}</div>`
+            : `<div class="podium-empty-slot" aria-hidden="true"></div>`
+          }
+        </div>
+      `).join("");
+    }
+
+    function toggleHonorBoard() {
+      const body = document.getElementById("honorCollapsibleBody");
+      if (body) body.classList.toggle("collapsed");
+    }
+
+    /* القارئ التفاعلي بنظام تتبع الجمل باللمس */
+    let currentReaderFontSize = 1.18;
+
+    function buildTouchSentencesHtml(rawText) {
+      const parts = rawText.split(/([.!?؟!]+)/).filter(Boolean);
+      const sentences = [];
+      for (let i = 0; i < parts.length; i += 2) {
+        const s = (parts[i] || "").trim();
+        const p = parts[i + 1] || "";
+        if (s) sentences.push(`${s}${p}`);
+      }
+      if (!sentences.length) return esc(rawText);
+      return sentences.map((sent, idx) =>
+        `<span class="touch-sentence ${idx === 0 ? "selected" : ""}" onclick="selectTouchSentence(this)">${esc(sent)}</span>`
+      ).join(" ");
+    }
+
+    function selectTouchSentence(el) {
+      document.querySelectorAll(".touch-sentence").forEach(span => span.classList.remove("selected"));
+      el.classList.add("selected");
+    }
+
+    function stepReaderFont(delta) {
+      currentReaderFontSize = Math.min(1.85, Math.max(0.95, currentReaderFontSize + delta));
+      const standaloneEl = document.getElementById("standaloneReaderPassage");
+      if (standaloneEl) standaloneEl.style.fontSize = `${currentReaderFontSize}rem`;
+      const studentEl = document.getElementById("studentModalPassage");
+      if (studentEl) studentEl.style.fontSize = `${currentReaderFontSize}rem`;
+    }
+
+    function openStandaloneReader() {
+      const story = getActiveMandatoryStory();
+      document.getElementById("readerModalTitle").textContent = `📖 ${story.title}`;
+      const passage = document.getElementById("standaloneReaderPassage");
+      passage.style.fontSize = `${currentReaderFontSize}rem`;
+      passage.innerHTML = buildTouchSentencesHtml(story.text);
+      openModal("interactiveReaderModal");
+    }
+
+    /* البحث والفلترة وشبكة الطلاب الـ 89 */
+    let activeStatusFilter = "all";
+    let activeRangeFilter = "all";
+    let searchKeyword = "";
+
+    function handleStudentSearchInput(val) {
+      searchKeyword = val;
+      renderStudentsGrid();
+    }
+
+    function setStatusFilter(filterKey, btnEl) {
+      activeStatusFilter = filterKey;
+      document.querySelectorAll("[data-filter]").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderStudentsGrid();
+    }
+
+    function setRangeFilter(rangeKey, btnEl) {
+      activeRangeFilter = rangeKey;
+      document.querySelectorAll("[data-range]").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderStudentsGrid();
+    }
+
+    function matchesRangeFilter(num) {
+      if (activeRangeFilter === "1-30") return num >= 1 && num <= 30;
+      if (activeRangeFilter === "31-60") return num >= 31 && num <= 60;
+      if (activeRangeFilter === "61-89") return num >= 61 && num <= 89;
+      return true;
+    }
+
+    function renderStudentsGrid() {
+      const grid = document.getElementById("studentsCardsGrid");
+      const q = searchKeyword.trim().toLowerCase();
+
+      const filtered = appState.studentsNames
+        .map((name, idx) => ({ name, num: idx + 1 }))
+        .filter(({ name, num }) => {
+          if (!matchesRangeFilter(num)) return false;
+          const stageBadges = getCurrentStageBadges(num);
+          const hasRec = Boolean(getCurrentStageRecording(num));
+          const hasBadges = Array.isArray(stageBadges) && stageBadges.length > 0;
+          if (activeStatusFilter === "recorded" && !hasRec) return false;
+          if (activeStatusFilter === "pending" && hasRec) return false;
+          if (activeStatusFilter === "awarded" && !hasBadges) return false;
+          if (q) {
+            return name.toLowerCase().includes(q) || String(num) === q;
+          }
+          return true;
+        });
+
+      grid.innerHTML = filtered.map(({ name, num }) => {
+        const sData = getStudentData(num);
+        const rec = getCurrentStageRecording(num);
+        const stageBadges = getCurrentStageBadges(num);
+        const badgesChips = stageBadges.map(bid => {
+          const found = BADGES_CATALOG.find(b => b.id === bid);
+          return found ? `<span class="tile-badge-chip">${found.title}</span>` : "";
+        }).join("");
+
+        return `
+          <div class="student-tile ${rec ? "recorded-tile" : ""}">
+            <div>
+              <div class="tile-head">
+                <span class="tile-num">رقم ${num}</span>
+                <span class="tile-status ${rec ? "done" : "wait"}">
+                  ${rec ? "تم التسجيل" : "بانتظار التسجيل"}
+                </span>
+              </div>
+              <div class="tile-name" onclick="openStudentModal(${num})">${esc(name)}</div>
+              <div class="tile-badges">${badgesChips}</div>${medalProgress(sData.approvedCount || 0)}
+            </div>
+
+            <div class="tile-actions">
+              <button class="tile-main-btn" type="button" onclick="openStudentModal(${num})">
+                ${rec ? "🎧 الاستماع" : "🎙️ تسجيل"}
+              </button>
+              <button id="tileLikeBtn_${num}" class="like-only-btn ${sData.liked ? "liked" : ""}" type="button" onclick="toggleStudentLike(${num})">
+                👍 <span>${sData.likes || 0}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function toggleStudentLike(num) {
+      if(likeBusy) return; likeBusy=true;
+      try {
+        let {data:{session}}=await sb.auth.getSession();
+        if(!session) {alert('أرسل تسجيلك الأول وتحقق من رمز الطلاب لتتمكن من الإعجاب.');return;}
+        const st=getStudentData(num);
+        const q=sb.from('hikaya_likes');
+        const {error}=await (st.liked?q.delete().eq('student_number',num).eq('user_id',session.user.id):q.insert({student_number:num,user_id:session.user.id}));
+        if(error) throw error;
+        await loadShared();renderHonorAndStats();renderStudentsGrid();if(isTeacherLoggedIn)renderTeacherRosterTable();
+        if(openedStudentNum===num && !draftAudioBase64 && (!recorderObj || recorderObj.state==='inactive')) openStudentModal(num);
+      }catch(e){alert('تعذر حفظ الإعجاب: '+e.message);}finally{likeBusy=false;}
+    }
+
+    /* نافذة الطالب والتسجيل الصوتي النقي (حتى 01:30 + استماع وإعادة تسجيل قبل الإرسال + إعجاب 👍 فقط + إخفاء النص السابق بعد الإرسال + الشهادة بعد تقييم المعلمة) */
+    let openedStudentNum = null;
+    let recorderObj = null;
+    let recordedChunks = [];
+    let draftAudioBase64 = null;
+    let recClockInterval = null;
+    let countdown321Interval = null;
+    let micAudioContext = null;
+    let micMeterRaf = null;
+    let recSeconds = 0;
+
+    function formatMinSec(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function cleanupRecorderTimers() {
+      if (recClockInterval) {
+        clearInterval(recClockInterval);
+        recClockInterval = null;
+      }
+      if (countdown321Interval) {
+        clearInterval(countdown321Interval);
+        countdown321Interval = null;
+      }
+      if (micMeterRaf) {
+        cancelAnimationFrame(micMeterRaf);
+        micMeterRaf = null;
+      }
+      if (micAudioContext) {
+        try { micAudioContext.close(); } catch (e) {}
+        micAudioContext = null;
+      }
+      if (recorderObj && recorderObj.state !== "inactive") {
+        try {
+          if (recorderObj.stream) {
+            recorderObj.stream.getTracks().forEach(t => t.stop());
+          }
+          recorderObj.onstop = null;
+          recorderObj.stop();
+        } catch (e) {}
+      }
+      recorderObj = null;
+      const bar = document.getElementById("micMeterBar");
+      if (bar) bar.style.width = "0%";
+      const cd = document.getElementById("count321Display");
+      if (cd) cd.textContent = "";
+    }
+
+    function openStudentModal(num) {
+      openedStudentNum = num;
+      draftAudioBase64 = null;
+      recSeconds = 0;
+      cleanupRecorderTimers();
+
+      const studentName = appState.studentsNames[num - 1];
+      const sData = getStudentData(num);
+      const existingRec = getCurrentStageRecording(num);
+      const stageBadges = getCurrentStageBadges(num);
+      const evaluated = hasTeacherEvaluatedCurrentRecording(num);
+      const activeStory = getActiveMandatoryStory();
+
+      document.getElementById("studentModalHeading").textContent = `${studentName} — (رقم ${num})`;
+
+      const badgesSection = stageBadges.length
+        ? `<div class="four-badges-grid">` + stageBadges.map(bid => {
+            const b = BADGES_CATALOG.find(item => item.id === bid);
+            if (!b) return "";
+            return `
+              <div class="badge-item-card active">
+                <div class="badge-bold-heading">${b.title}</div>
+                <div class="badge-thin-subtitle">${b.desc}</div>
+              </div>
+            `;
+          }).join("") + `</div>`
+        : `<p class="badge-thin-subtitle" style="margin-bottom: 12px;">بانتظار تقييم المعلمة لتسجيل الحكاية.</p>`;
+
+      const certBtnHtml = evaluated
+        ? `<div style="margin: 12px 0;"><button class="btn-green" type="button" onclick="openStudentCertificate(${num})">🏅 عرض وطباعة شهادة التقدير</button></div>`
+        : "";
+
+      let recBlockHtml = "";
+      if (existingRec) {
+        recBlockHtml = `
+          <div class="locked-banner">
+            ✅ تم إرسال تسجيل هذه القصة بنجاح. لا يظهر النص السابق مرة أخرى حتى فتح القصة الجديدة.
+          </div>
+          <div class="reader-panel">
+            <div style="font-weight: 900; color: var(--navy-dark); margin-bottom: 6px;">🎧 المقطع الصوتي المسجل: ${esc(existingRec.storyTitle)}</div>
+            ${existingRec.approved ? audioButton(existingRec) : "بانتظار الاعتماد"}
+          </div>
+        `;
+      } else {
+        recBlockHtml = `
+          <div class="reader-panel">
+            <div class="reader-bar">
+              <span style="font-weight: 900; color: var(--royal-blue);">📖 نص القراءة التفاعلي (اضغط لتظليل الجملة):</span>
+              <div style="display: flex; gap: 6px;">
+                <button class="pill-btn" type="button" onclick="stepReaderFont(0.14)">تكبير الخط +</button>
+                <button class="pill-btn" type="button" onclick="stepReaderFont(-0.14)">تصغير الخط -</button>
+              </div>
+            </div>
+            <select id="studentStoryChoice" class="field-select" onchange="updateStudentPassage()">
+              <option value="mandatory">القصة الإلزامية: ${esc(activeStory.title)}</option>
+              ${appState.stories.map(st => `<option value="${st.id}">${esc(st.title)}</option>`).join("")}
+            </select>
+            <div class="reader-passage" id="studentModalPassage" style="font-size: ${currentReaderFontSize}rem;">${buildTouchSentencesHtml(activeStory.text)}</div>
+          </div>
+
+          <div class="recorder-studio">
+            <div style="font-weight: 900; color: var(--navy-dark);">🎙️ استوديو التسجيل الصوتي (الحد الأقصى: 01:30 دقيقة ونصف)</div>
+            <div class="count-321" id="count321Display"></div>
+            <div class="rec-clock" id="recClockDisplay">00:00 / 01:30</div>
+            <div class="mic-meter-bg">
+              <div class="mic-meter-bar" id="micMeterBar"></div>
+            </div>
+            <div class="studio-actions">
+              <button class="btn-blue" id="startRecBtn" type="button" onclick="startCountdown321()">بدء التسجيل</button>
+              <button class="btn-red" id="stopRecBtn" type="button" onclick="stopMicRecording()" disabled>إيقاف التسجيل</button>
+            </div>
+            <div class="feedback-note" id="studentRecFeedback" style="color: #dc2626;"></div>
+            <div id="draftPreviewWrap" style="display: none;">
+              <div style="font-weight: 800; margin-bottom: 6px;">🎧 استماع صوتي قبل الإرسال للمعلمة:</div>
+              <audio id="draftAudioPlayer" controls></audio>
+              <div id="studentCaptcha" style="margin: 8px 0; overflow-x:auto"></div>
+              <div style="margin-top: 12px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                <button class="btn-gray" id="reRecordBtn" type="button" onclick="reRecordDraft()">🔄 إعادة التسجيل</button>
+                <button class="btn-green" id="submitDraftBtn" type="button" onclick="submitStageRecording()">📤 إرسال التسجيل للمعلمة</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById("studentModalContent").innerHTML = `
+        ${medalProgress(sData.approvedCount || 0)}${recBlockHtml}
+        <div style="margin-top: 10px;">
+          <div style="font-weight: 900; color: var(--navy-dark); margin-bottom: 6px;">🏅 تقييم وأوسمة المعلمة:</div>
+          ${badgesSection}
+          ${certBtnHtml}
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1.5px solid #e2e8f0;">
+          <span style="font-weight: 800; color: var(--text-muted);">إعجاب ولي الأمر والزملاء:</span>
+          <button class="like-only-btn ${sData.liked ? "liked" : ""}" type="button" onclick="toggleStudentLike(${num})">
+            👍 <span>${sData.likes || 0}</span>
+          </button>
+        </div>
+      `;
+
+      openModal("studentModal");
+    }
+
+    function updateStudentPassage() {
+      const sel = document.getElementById("studentStoryChoice");
+      const passage = document.getElementById("studentModalPassage");
+      if (!sel || !passage) return;
+      if (sel.value === "mandatory") {
+        passage.innerHTML = buildTouchSentencesHtml(getActiveMandatoryStory().text);
+      } else {
+        const found = appState.stories.find(s => s.id === sel.value);
+        if (found) passage.innerHTML = buildTouchSentencesHtml(found.text);
+      }
+    }
+
+    function startCountdown321() {
+      const startBtn = document.getElementById("startRecBtn");
+      const cdEl = document.getElementById("count321Display");
+      if (startBtn) startBtn.disabled = true;
+
+      let n = 3;
+      if (cdEl) cdEl.textContent = n;
+      playCelebrationTone();
+
+      countdown321Interval = setInterval(() => {
+        n -= 1;
+        if (n > 0) {
+          if (cdEl) cdEl.textContent = n;
+          playCelebrationTone();
+        } else {
+          clearInterval(countdown321Interval);
+          countdown321Interval = null;
+          if (cdEl) cdEl.textContent = "🎙️ سجّل الآن!";
+          beginRealMicRecording();
+        }
+      }, 650);
+    }
+
+    async function beginRealMicRecording() {
+      const fb = document.getElementById("studentRecFeedback");
+      if (fb) fb.textContent = "";
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (fb) fb.textContent = "متصفحك لا يدعم التسجيل الصوتي المباشر.";
+        const startBtn = document.getElementById("startRecBtn");
+        if (startBtn) startBtn.disabled = false;
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+            channelCount: 1
+          }
+        });
+
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          micAudioContext = new AudioCtx();
+          const src = micAudioContext.createMediaStreamSource(stream);
+          const analyser = micAudioContext.createAnalyser();
+          analyser.fftSize = 256;
+          src.connect(analyser);
+          const bins = new Uint8Array(analyser.frequencyBinCount);
+          const loopMeter = () => {
+            if (!micAudioContext) return;
+            analyser.getByteFrequencyData(bins);
+            const avg = bins.reduce((a, b) => a + b, 0) / bins.length;
+            const pct = Math.min(100, Math.round((avg / 128) * 100));
+            const bar = document.getElementById("micMeterBar");
+            if (bar) bar.style.width = `${pct}%`;
+            micMeterRaf = requestAnimationFrame(loopMeter);
+          };
+          loopMeter();
+        } catch (e) {}
+
+        recordedChunks = [];
+        draftAudioBase64 = null;
+        document.getElementById("draftPreviewWrap").style.display = "none";
+
+        const opts = { audioBitsPerSecond: 64000 };
+        if (MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) {
+          opts.mimeType = "audio/webm;codecs=opus";
+        } else if (MediaRecorder.isTypeSupported("audio/mp4")) {
+          opts.mimeType = "audio/mp4";
+        }
+
+        recorderObj = new MediaRecorder(stream, opts);
+        recorderObj.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+        };
+
+        recorderObj.onstop = () => {
+          stream.getTracks().forEach(track => track.stop());
+          const blob = new Blob(recordedChunks, { type: recorderObj.mimeType || "audio/webm" });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            draftAudioBase64 = reader.result;
+            const player = document.getElementById("draftAudioPlayer");
+            if (player) {
+              player.src = draftAudioBase64;
+              document.getElementById("draftPreviewWrap").style.display = "block";
+            }
+          };
+          reader.readAsDataURL(blob);
+        };
+
+        recorderObj.start(250);
+        recSeconds = 0;
+        document.getElementById("startRecBtn").disabled = true;
+        document.getElementById("stopRecBtn").disabled = false;
+        document.getElementById("recClockDisplay").textContent = "00:00 / 01:30";
+
+        recClockInterval = setInterval(() => {
+          recSeconds += 1;
+          const clock = document.getElementById("recClockDisplay");
+          if (clock) clock.textContent = `${formatMinSec(recSeconds)} / 01:30`;
+          if (recSeconds >= MAX_RECORD_SECONDS) {
+            stopMicRecording();
+          }
+        }, 1000);
+      } catch (err) {
+        const startBtn = document.getElementById("startRecBtn");
+        if (startBtn) startBtn.disabled = false;
+        if (fb) fb.textContent = "تعذر الوصول إلى الميكروفون. يرجى السماح بالوصول للميكروفون والمحاولة مرة أخرى.";
+      }
+    }
+
+    function stopMicRecording() {
+      if (recClockInterval) {
+        clearInterval(recClockInterval);
+        recClockInterval = null;
+      }
+      if (countdown321Interval) {
+        clearInterval(countdown321Interval);
+        countdown321Interval = null;
+      }
+      if (micMeterRaf) {
+        cancelAnimationFrame(micMeterRaf);
+        micMeterRaf = null;
+      }
+      if (micAudioContext) {
+        try { micAudioContext.close(); } catch (e) {}
+        micAudioContext = null;
+      }
+      const bar = document.getElementById("micMeterBar");
+      if (bar) bar.style.width = "0%";
+      const cd = document.getElementById("count321Display");
+      if (cd) cd.textContent = "";
+
+      const startBtn = document.getElementById("startRecBtn");
+      const stopBtn = document.getElementById("stopRecBtn");
+      if (startBtn) startBtn.disabled = false;
+      if (stopBtn) stopBtn.disabled = true;
+
+      if (recorderObj && recorderObj.state !== "inactive") {
+        recorderObj.stop();
+      }
+    }
+
+    function reRecordDraft() {
+      draftAudioBase64 = null;
+      recSeconds = 0;
+      const player = document.getElementById("draftAudioPlayer");
+      if (player) player.src = "";
+      document.getElementById("draftPreviewWrap").style.display = "none";
+      document.getElementById("recClockDisplay").textContent = "00:00 / 01:30";
+      startCountdown321();
+    }
+
+    async function submitStageRecording() {
+      const fb = document.getElementById("studentRecFeedback");
+      if (!openedStudentNum || !draftAudioBase64) {
+        if (fb) fb.textContent = "يرجى تسجيل المقطع الصوتي أولاً قبل الإرسال.";
+        return;
+      }
+
+      const sel = document.getElementById("studentStoryChoice");
+      let chosenTitle = getActiveMandatoryStory().title;
+      if (sel && sel.value !== "mandatory") {
+        const found = appState.stories.find(s => s.id === sel.value);
+        if (found) chosenTitle = found.title;
+      }
+
+      if(cloudBusy) return;
+      cloudBusy=true;
+      const num=openedStudentNum, stage=appState.stageNumber, audio=draftAudioBase64;
+      const button=document.getElementById('submitDraftBtn');
+      if(button) button.disabled=true;
+      try {
+        if(!sb) throw new Error('تعذر تحميل مكتبة الاتصال');
+        if(fb) fb.textContent='جارٍ رفع التسجيل...';
+        let {data:{session}}=await sb.auth.getSession();
+        if(!session){ const token=captchaToken("studentCaptcha"); let result; try { result=await sb.auth.signInAnonymously({options:{captchaToken:token}}); } finally { resetCaptcha("studentCaptcha"); } const {data,error}=result; if(error) throw error; session=data.session; }
+        if(!session?.user?.is_anonymous) throw new Error('اخرجي من حساب المعلمة قبل التسجيل');
+        let check=await sb.rpc('hikaya_student_verified');
+        if(check.error) throw check.error;
+        if(!check.data){const code=prompt('أدخل رمز الطلاب المكون من 8 أرقام'); if(code===null) throw new Error('تم إلغاء الإرسال'); const result=await sb.rpc('hikaya_verify_code',{p_code:code.trim()}); if(result.error) throw result.error; if(!result.data) throw new Error('الرمز غير صحيح أو تم تجاوز عدد المحاولات');}
+        const blob=await (await fetch(audio)).blob();
+        const ext=blob.type.includes('mp4')?'mp4':blob.type.includes('ogg')?'ogg':blob.type.includes('wav')?'wav':'webm';
+        const storyId=sel && sel.value!=="mandatory" ? sel.value : getActiveMandatoryStory().id;
+        const path=`${session.user.id}/${num}-${stage}-${storyId}-${crypto.randomUUID()}.${ext}`;
+        const {error}=await sb.storage.from('recordings').upload(path,blob,{contentType:blob.type,upsert:false});
+        if(error) throw error;
+      } catch(e){ if(fb) fb.textContent='لم يتم الإرسال: '+e.message; return; }
+      finally {cloudBusy=false;if(button)button.disabled=false;}
+      playCelebrationTone(); triggerConfetti();
+      closeModal('studentModal');
+      alert('تم إرسال التسجيل للمعلمة بنجاح. سيظهر بعد الاعتماد.');
+    }
+
+    /* التنقل بين واجهة الطلاب ولوحة المعلمة */
+    function setActiveHeaderMode(mode) {
+      const sBtn = document.getElementById("studentsViewBtn");
+      const tBtn = document.getElementById("teacherViewBtn");
+      const studentHome = document.getElementById("studentHomeSections");
+      const teacherDash = document.getElementById("teacherDashboardSection");
+
+      if (mode === "teacher") {
+        tBtn.classList.add("active-view");
+        tBtn.classList.remove("secondary");
+        sBtn.classList.remove("active-view");
+        sBtn.classList.add("secondary");
+        if (studentHome) studentHome.style.display = "none";
+        if (teacherDash) teacherDash.classList.add("visible");
+      } else {
+        sBtn.classList.add("active-view");
+        sBtn.classList.remove("secondary");
+        tBtn.classList.remove("active-view");
+        tBtn.classList.add("secondary");
+        if (teacherDash) teacherDash.classList.remove("visible");
+        if (studentHome) {
+          studentHome.style.display = "flex";
+          studentHome.style.flexDirection = "column";
+          studentHome.style.gap = "22px";
+        }
+      }
+    }
+
+    function switchToStudentsView() {
+      setActiveHeaderMode("students");refreshAllViews();renderCloudLibrary();
+    }
+
+    function showTeacherDashboard() {
+      isTeacherLoggedIn = true;
+      setActiveHeaderMode("teacher");
+      renderTeacherRosterTable();
+      document.getElementById("teacherDashboardSection").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function openTeacherLoginOrDash() {
+      const {data:{session}}=await sb.auth.getSession();
+      if(session?.user?.id===teacherId){try{await loadShared(true);await loadCloudRecordings(true);showTeacherDashboard();renderCloudLibrary();return;}catch(e){alert(e.message);return;}}
+      isTeacherLoggedIn=false;
+      if (isTeacherLoggedIn) {
+        showTeacherDashboard();
+      } else {
+        document.getElementById("teacherPinInput").value = "";
+        document.getElementById("teacherPinMsg").textContent = "";
+        openModal("teacherPinModal");
+      }
+    }
+
+    function closeTeacherPinModalBox() {
+      closeModal("teacherPinModal");
+      if (!isTeacherLoggedIn) setActiveHeaderMode("students");refreshAllViews();renderCloudLibrary();
+    }
+
+    async function verifyTeacherPin() {
+      const msg=document.getElementById('teacherPinMsg');
+      const button=document.getElementById('teacherPinSubmit');
+      if(button.disabled) return; button.disabled=true;
+      try {
+        if(!sb) throw new Error('تعذر الاتصال');
+        const token=captchaToken('teacherCaptcha');
+        let result; try { result=await sb.auth.signInWithPassword({email:document.getElementById('teacherEmailInput').value.trim(),password:document.getElementById('teacherPinInput').value,options:{captchaToken:token}}); } finally { resetCaptcha('teacherCaptcha'); }
+        const {data,error}=result;
+        if(error) throw error;
+        if(data.user.id!==teacherId){await sb.auth.signOut();throw new Error('هذا الحساب غير مصرح له');}
+        await loadShared(true);await loadCloudRecordings(true);
+        closeModal('teacherPinModal');showTeacherDashboard();renderCloudLibrary();
+      } catch(e){msg.textContent=e.message;} finally {button.disabled=false;}
+    }
+    async function logoutTeacherDashboard(){
+      await sb?.auth.signOut();isTeacherLoggedIn=false;
+      for(const st of Object.values(appState.students)) for(const r of Object.values(st.recordingsByStage||{})) delete r.audioBase64;
+      setActiveHeaderMode('students');await refreshCloudLibrary();
+    }
+
+    /* جدول سجل الطلاب والتسجيلات (89 طالباً) في لوحة المعلمة */
+    let rosterSearchTerm = "";
+
+    function handleRosterQuickSearch(val) {
+      rosterSearchTerm = val;
+      renderTeacherRosterTable();
+    }
+
+    async function updateStudentNameInline(num, newVal) {
+      const cleaned = newVal.trim();
+      if (!cleaned) return;
+      if(!await writeCloud(sb.from("hikaya_students").upsert({student_number:num,display_name:cleaned}))) return;
+      appState.studentsNames[num - 1] = cleaned;
+      saveAppState();
+      renderHonorAndStats();
+      renderStudentsGrid();
+    }
+
+    function renderTeacherRosterTable() {
+      const tbody = document.getElementById("rosterTableBody");
+      if (!tbody) return;
+      const q = rosterSearchTerm.trim().toLowerCase();
+
+      const rows = appState.studentsNames
+        .map((name, idx) => ({ name, num: idx + 1 }))
+        .filter(({ name, num }) => {
+          if (!q) return true;
+          return name.toLowerCase().includes(q) || String(num) === q;
+        })
+        .map(({ name, num }) => {
+          const sData = getStudentData(num);
+          const rec = getCurrentStageRecording(num);
+          const stageBadges = getCurrentStageBadges(num);
+          const evaluated = hasTeacherEvaluatedCurrentRecording(num);
+
+          const badgesLabel = stageBadges.length
+            ? stageBadges.map(bid => {
+                const b = BADGES_CATALOG.find(item => item.id === bid);
+                return b ? `<span class="tile-badge-chip">${b.title}</span>` : "";
+              }).join(" ")
+            : `<span class="badge-thin-subtitle">بدون وسام</span>`;
+
+          return `
+            <tr>
+              <td><strong>${num}</strong></td>
+              <td>
+                <input
+                  type="text"
+                  class="editable-name-input"
+                  value="${esc(name)}"
+                  onchange="updateStudentNameInline(${num}, this.value)"
+                />
+              </td>
+              <td>
+                ${rec
+                  ? `<div style="font-size:0.78rem; font-weight:800; color:var(--navy-dark);">${esc(rec.storyTitle)}</div>${audioButton(rec)} <button class="btn-green" onclick="toggleApproval('${esc(rec.path)}',${rec.approved})">${rec.approved?"إلغاء النشر":"اعتماد ونشر"}</button> ${deleteAudioButton(rec)}`
+                  : `<span class="badge-thin-subtitle">لم يسجل بعد</span>`
+                }
+              </td>
+              <td>${badgesLabel}</td>
+              <td><strong>👍 ${sData.likes || 0}</strong></td>
+              <td style="min-width:130px;">
+                <button class="row-award-btn" type="button" onclick="openAwardModal(${num})">🏅 تعزيز وأوسمة</button>
+                ${evaluated
+                  ? `<button class="row-cert-btn" type="button" onclick="openStudentCertificate(${num})">📜 شهادة</button>`
+                  : `<button class="row-cert-btn" style="opacity:0.55;" type="button" onclick="openAwardModal(${num})">📜 شهادة</button>`
+                }
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+      tbody.innerHTML = rows;
+    }
+
+    /* نافذة أوسمة الطالب (الأوسمة الأربعة فقط بدون مساحة تعزيز كتابية) */
+    function openAwardModal(num) {
+      const name = appState.studentsNames[num - 1];
+      const stageBadges = getCurrentStageBadges(num);
+      const rec = getCurrentStageRecording(num);
+
+      document.getElementById("awardModalTitle").textContent = `🏅 أوسمة الطالب: ${esc(name)} (رقم ${num})`;
+
+      const cardsHtml = BADGES_CATALOG.map(b => {
+        const active = stageBadges.includes(b.id);
+        return `
+          <div class="badge-item-card ${active ? "active" : ""}" style="cursor:pointer;" onclick="toggleAwardInModal(${num}, '${b.id}')">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div class="badge-bold-heading">${b.title}</div>
+              <span>${active ? "✅" : "➕"}</span>
+            </div>
+            <div class="badge-thin-subtitle">${b.desc}</div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("awardModalBody").innerHTML = `
+        <div class="four-badges-grid">${cardsHtml}</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px; padding-top:12px; border-top:1px solid #e2e8f0;">
+          ${rec ? deleteAudioButton(rec) : `<span></span>`}
+          <button class="btn-blue" type="button" onclick="closeModal('awardModal')">تم</button>
+        </div>
+      `;
+
+      openModal("awardModal");
+    }
+
+    async function toggleAwardInModal(num, badgeId) {
+      const sData = getStudentData(num);
+      const stageKey = String(appState.stageNumber);
+      const list = sData.badgesByStage[stageKey] || [];
+      const key=stageKey+":"+badgeId;
+      if(!await writeCloud(list.includes(badgeId)?sb.from("hikaya_badges").delete().eq("student_number",num).eq("badge_name",key):sb.from("hikaya_badges").upsert({student_number:num,badge_name:key}))) return;
+      if (list.includes(badgeId)) {
+        sData.badgesByStage[stageKey] = list.filter(id => id !== badgeId);
+      } else {
+        sData.badgesByStage[stageKey] = [...list, badgeId];
+        playCelebrationTone();
+        triggerConfetti();
+      }
+      saveAppState();
+      refreshAllViews();
+      renderTeacherRosterTable();
+      openAwardModal(num);
+    }
+
+    function clearStageRecFromModal(num) {
+      const sData = getStudentData(num);
+      const stageKey = String(appState.stageNumber);
+      delete sData.recordingsByStage[stageKey];
+      delete sData.badgesByStage[stageKey];
+      saveAppState();
+      refreshAllViews();
+      renderTeacherRosterTable();
+      openAwardModal(num);
+    }
+
+    /* إدارة وتصدير الأسماء (89) */
+    function openNamesManagerModal() {
+      document.getElementById("namesBulkTextarea").value = appState.studentsNames.join("\n");
+      document.getElementById("namesManagerMsg").textContent = "";
+      openModal("namesManagerModal");
+    }
+
+    async function saveBulkNames() {
+      const lines = document.getElementById("namesBulkTextarea").value
+        .split("\n")
+        .map(s => s.trim())
+        .filter(Boolean);
+      const msg = document.getElementById("namesManagerMsg");
+      if (lines.length !== 89) {
+        msg.style.color = "#dc2626";
+        msg.textContent = `يجب أن تحتوي القائمة على 89 اسمًا تمامًا (العدد الحالي: ${lines.length}).`;
+        return;
+      }
+      if(!await writeCloud(sb.from("hikaya_students").upsert(lines.map((display_name,i)=>({student_number:i+1,display_name}))))) return;
+      appState.studentsNames = lines;
+      saveAppState();
+      refreshAllViews();
+      renderTeacherRosterTable();
+      msg.style.color = "#059669";
+      msg.textContent = "تم حفظ قائمة الأسماء الـ 89 بنجاح.";
+    }
+
+    function exportNamesFile() {
+      const content = appState.studentsNames.map((n, i) => `${i + 1}. ${n}`).join("\n");
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "أسماء_طلاب_حكاية_بصوتي_89.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function resetDefaultNames() {
+      if(!confirm("استعادة جميع الأسماء الافتراضية؟")) return;
+      if(!await writeCloud(sb.from("hikaya_students").upsert(DEFAULT_STUDENTS_89.map((display_name,i)=>({student_number:i+1,display_name}))))) return;
+      appState.studentsNames = [...DEFAULT_STUDENTS_89];
+      document.getElementById("namesBulkTextarea").value = appState.studentsNames.join("\n");
+      saveAppState();
+      refreshAllViews();
+      renderTeacherRosterTable();
+      const msg = document.getElementById("namesManagerMsg");
+      msg.style.color = "#059669";
+      msg.textContent = "تمت استعادة القائمة الافتراضية للطلاب الـ 89.";
+    }
+
+    /* إدارة القصص الإلزامية (تفتح كل 3 أيام) */
+    function openStoriesManagerModal() {
+      document.getElementById("scheduleFeedback").textContent = "";
+      renderTeacherStoriesManager();
+      openModal("storiesManagerModal");
+    }
+
+    function renderTeacherStoriesManager() {
+      const current = getActiveMandatoryStory();
+      document.getElementById("activeStoryScheduleLabel").textContent =
+        `📌 القصة الإلزامية النشطة حاليًا: المرحلة (${appState.stageNumber}): ${current.title}`;
+
+      document.getElementById("storyScheduleList").innerHTML = appState.stories.map((st, idx) => {
+        const isCurrent = st.id === appState.activeStoryId;
+        return `
+          <div class="schedule-row ${isCurrent ? "active-story" : ""}">
+            <div style="flex: 1; min-width: 220px;">
+              <div style="font-weight: 900; color: var(--navy-dark);">${idx + 1}. ${esc(st.title)}</div>
+              <div class="badge-thin-subtitle">${esc(st.text)}</div><button class="btn-blue" onclick="editCloudStory('${esc(st.id)}')">تعديل القصة</button>
+            </div>
+            <div>
+              ${isCurrent
+                ? `<span class="stage-gold-pill" style="margin: 0;">نشطة الآن</span>`
+                : `<button class="btn-blue" style="padding: 7px 14px; font-size: 0.84rem;" type="button" onclick="activateScheduledStory('${st.id}')">تفعيل</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function activateScheduledStory(storyId) {
+      if(!await setSettings({active_story_id:storyId,stage_number:appState.stageNumber+1,cycle_start:new Date().toISOString()})) return;
+      saveAppState();
+      refreshAllViews();
+      renderTeacherStoriesManager();
+      const fb = document.getElementById("scheduleFeedback");
+      fb.style.color = "#059669";
+      fb.textContent = "تم تفعيل القصة الإلزامية وبدء دورة الـ 3 أيام الجديدة.";
+    }
+
+    async function handleNextStoryClick() {
+      if(await advanceToNextStoryCycle()===false) return;
+      renderTeacherStoriesManager();
+      const fb = document.getElementById("scheduleFeedback");
+      fb.style.color = "#059669";
+      fb.textContent = "تم الانتقال إلى القصة الإلزامية التالية بنجاح.";
+    }
+
+    async function handleResetTimerClick() {
+      if(!await resetThreeDayCycle()) return;
+      const fb = document.getElementById("scheduleFeedback");
+      fb.style.color = "#059669";
+      fb.textContent = "تمت إعادة ضبط عداد الـ 3 أيام للقصة الحالية.";
+    }
+
+    async function editCloudStory(id){const st=appState.stories.find(x=>x.id===id);if(!st)return;const title=prompt('عنوان القصة',st.title);if(!title?.trim())return;const content=prompt('نص القصة',st.text);if(!content?.trim())return;if(!await writeCloud(sb.from('hikaya_stories').update({title:title.trim(),content:content.trim()}).eq('id',id)))return;st.title=title.trim();st.text=content.trim();saveAppState();refreshAllViews();renderTeacherStoriesManager();}
+    async function addScheduledStory() {
+      const titleInput = document.getElementById("newScheduleTitle");
+      const textInput = document.getElementById("newScheduleText");
+      const fb = document.getElementById("scheduleFeedback");
+      const title = titleInput.value.trim();
+      const text = textInput.value.trim();
+
+      if (!title || !text) {
+        fb.style.color = "#dc2626";
+        fb.textContent = "يرجى كتابة عنوان القصة ونصها المشكّل.";
+        return;
+      }
+
+      const newId = "story_" + Date.now();
+      if(!await writeCloud(sb.from("hikaya_stories").upsert({id:newId,title,content:text,sort_order:appState.stories.length}))) return;
+      appState.stories.push({ id: newId, title, text });
+      titleInput.value = "";
+      textInput.value = "";
+      saveAppState();
+      renderTeacherStoriesManager();
+      fb.style.color = "#059669";
+      fb.textContent = "تمت إضافة القصة إلى جدول القصص المبرمجة بنجاح.";
+    }
+
+    /* إعدادات المدرسة والرمز */
+    function openSchoolSettingsModal() {
+      document.getElementById("settingsPinInput").disabled = true;
+      document.getElementById("settingsPrincipalInput").value = appState.principalName;
+      document.getElementById("settingsFeedback").textContent = "";
+      openModal("schoolSettingsModal");
+    }
+
+    async function saveSchoolSettings() {
+      const nextPin = document.getElementById("settingsPinInput").value.trim();
+      const nextPrincipal = document.getElementById("settingsPrincipalInput").value.trim();
+      if(nextPrincipal && !await setSettings({principal_name:nextPrincipal})) return;
+      saveAppState();
+      syncFooterText();
+      document.getElementById("settingsFeedback").textContent = "تم حفظ الإعدادات بنجاح.";
+    }
+
+    /* شهادة الشكر والتقدير (تظهر للطالب بعد تقييم المعلمة لتسجيل النص) */
+    function openStudentCertificate(num) {
+      if (!hasTeacherEvaluatedCurrentRecording(num)) return;
+
+      const name = appState.studentsNames[num - 1];
+      const stageBadges = getCurrentStageBadges(num);
+      const rec = getCurrentStageRecording(num);
+      const storyTitle = rec ? rec.storyTitle : getActiveMandatoryStory().title;
+
+      const earnedCards = stageBadges.map(bid => {
+        const b = BADGES_CATALOG.find(item => item.id === bid);
+        if (!b) return "";
+        return `
+          <div class="badge-item-card active" style="display: inline-block; margin: 4px; min-width: 195px;">
+            <div class="badge-bold-heading">${b.title}</div>
+            <div class="badge-thin-subtitle">${b.desc}</div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("certPreviewArea").innerHTML = `
+        <div class="cert-box">
+          <div class="cert-org">🏫 مدرسة الإبداع للطفولة المبكرة — مبادرة حكاية بصوتي 🎙️📚</div>
+          <div class="cert-title">شهادة شكر وتقدير</div>
+          <p style="font-weight: 700; font-size: 1.05rem;">تُمنح هذه الشهادة للطالب المبدع:</p>
+          <div class="cert-student">${esc(name)}</div>
+          <p style="font-weight: 700; margin-bottom: 10px;">
+            تقديرًا لمشاركته المتميزة في قراءة وإلقاء حكاية: <strong>«${esc(storyTitle)}»</strong>
+          </p>
+          <div>${earnedCards}</div>
+          <div class="cert-sigs">
+            <div>إعداد المعلمة: 👩‍🏫 بدرية حكمي</div>
+            <div>مديرة المدرسة: ${esc(appState.principalName)}</div>
+          </div>
+        </div>
+      `;
+
+      openModal("certModal");
+    }
+
+    function refreshAllViews() {
+      syncFooterText();
+      updateCountdownClock();
+      renderHonorAndStats();
+      renderStudentsGrid();
+      if (isTeacherLoggedIn) renderTeacherRosterTable();
+    }
+
+    let sharedReady=false, likeBusy=false, syncBusy=false;
+    function medalText(n){return n>=10?'🥇 ذهبي':n>=6?'🥈 فضي':n>=3?'🥉 برونزي':'🌟 قارئ واعد';}
+    function medalProgress(n){const target=n<3?3:n<6?6:10;return `<div style="padding:8px;font-size:.85rem">${medalText(n)} — ${n} قصة معتمدة<progress style="width:100%" max="${target}" value="${Math.min(n,target)}"></progress>${n>=10?'أحسنت يا فارس الحكاية!':'بقي '+(target-n)+' للحصول على الوسام التالي'}</div>`;}
+    async function writeCloud(query){try{const {error}=await query;if(error)throw error;return true;}catch(e){alert('لم يتم الحفظ في قاعدة البيانات: '+e.message);return false;}}
+    async function rows(table){let all=[];for(let i=0;;i+=500){const {data,error}=await sb.from(table).select('*').range(i,i+499);if(error)throw error;all.push(...data);if(data.length<500)return all;}}
+    function applySettings(r){appState.activeStoryId=r.active_story_id||appState.stories[0].id;appState.stageNumber=r.stage_number;appState.cycleStart=Date.parse(r.cycle_start);appState.principalName=r.principal_name||appState.principalName;}
+    async function setSettings(patch){const r={id:1,active_story_id:appState.activeStoryId,stage_number:appState.stageNumber,cycle_start:new Date(appState.cycleStart).toISOString(),principal_name:appState.principalName,...patch};if(!await writeCloud(sb.from('hikaya_settings').upsert(r)))return false;applySettings(r);return true;}
+    async function loadShared(teacher=false){
+      const {data:{session}}=await sb.auth.getSession();teacher=teacher&&session?.user?.id===teacherId;
+      let [names,stories,badges,likes,ach,settings]=await Promise.all(['hikaya_students','hikaya_stories','hikaya_badges','hikaya_likes','hikaya_achievements','hikaya_settings'].map(rows));
+      if(teacher&&!settings.length){
+        if(!confirm('تهيئة المزامنة لأول مرة من بيانات هذا الجهاز؟ افتحي من جهاز المعلمة الذي يحتوي الأسماء والقصص الصحيحة.'))throw Error('تم إلغاء التهيئة');
+        if(!names.length&&!await writeCloud(sb.from('hikaya_students').upsert(appState.studentsNames.map((display_name,i)=>({student_number:i+1,display_name})))))throw Error('تعذر تهيئة الأسماء');
+        if(!stories.length&&!await writeCloud(sb.from('hikaya_stories').upsert(appState.stories.map((x,i)=>({id:x.id,title:x.title,content:x.text,sort_order:i})))))throw Error('تعذر تهيئة القصص');
+        if(!await setSettings({}))throw Error('تعذر تهيئة الإعدادات');
+        return loadShared(false);
+      }
+      if(!settings.length)return;
+      appState.studentsNames=[...DEFAULT_STUDENTS_89];for(const r of names)if(r.student_number>=1&&r.student_number<=89)appState.studentsNames[r.student_number-1]=r.display_name;
+      if(stories.length)appState.stories=stories.sort((a,b)=>a.sort_order-b.sort_order||a.id.localeCompare(b.id)).map(x=>({id:x.id,title:x.title,text:x.content}));
+      applySettings(settings[0]);sharedReady=true;
+      for(let i=1;i<=89;i++){const st=getStudentData(i);st.badgesByStage={};st.likes=0;st.liked=false;st.approvedCount=0;}
+      for(const r of badges){const [stage,id]=r.badge_name.split(':');if(!id)continue;const st=getStudentData(r.student_number);(st.badgesByStage[stage]??=[]).push(id);}
+      for(const r of likes){const st=getStudentData(r.student_number);st.likes++;if(r.user_id===session?.user?.id)st.liked=true;}
+      for(const r of ach)getStudentData(r.student_number).approvedCount=Number(r.stories_count);
+      saveAppState();
+    }
+    async function syncPublic(){if(syncBusy||cloudBusy||isTeacherLoggedIn||document.querySelector('.modal.open')||openedStudentNum!==null)return;syncBusy=true;try{await loadShared();await loadCloudRecordings(false);refreshAllViews();renderCloudLibrary();}catch(e){console.warn(e);}finally{syncBusy=false;}}
+    setInterval(syncPublic,30000);
+    /* التهيئة والتشغيل الفوري */
+    refreshAllViews();
+    const library=document.createElement('section'); library.id='cloudLibrary'; library.style.cssText='max-width:1100px;margin:20px auto;padding:18px;background:white;color:#17335b;border-radius:16px;direction:rtl';
+    document.body.appendChild(library);
+    (async()=>{try{const {data:{session}}=await sb.auth.getSession();isTeacherLoggedIn=session?.user?.id===teacherId;await loadShared(isTeacherLoggedIn);await loadCloudRecordings(isTeacherLoggedIn);refreshAllViews();renderCloudLibrary();}catch(e){library.textContent='تعذر تحميل المكتبة: '+e.message;}})();
+    setInterval(updateCountdownClock, 1000);
+  </script>
+</body>
+</html>
