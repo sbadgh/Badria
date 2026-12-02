@@ -1914,30 +1914,40 @@
     let appState = loadAppState();
     let cloudBusy = false;
     let cloudArchive = [];
+    let submissionKeys = new Set(), submissionReady = false;
+    const submissionKey=(num,stage=appState.stageNumber)=>`${num}:${stage}`;
+    const submitted=(num)=>submissionKeys.has(submissionKey(num));
+    async function loadSubmissionStatus(){
+      const {data,error}=await sb.rpc('hikaya_submission_status');
+      if(error){submissionReady=false;throw error;}
+      submissionKeys=new Set(data.map(x=>submissionKey(x.student_number,x.stage_number)));
+      submissionReady=true;
+    }
     function esc(v) { return String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
     async function loadCloudRecordings(teacher=false) {
+      await loadSubmissionStatus();
       const {data: approvals,error: ae}=await sb.from('hikaya_approved_recordings').select('object_path');
       if(ae) throw ae;
       const approved=new Set(approvals.map(x=>x.object_path));
-      const paths=new Set(approved);
+      const paths=new Set(approved); const dates=new Map();
       if(teacher){
         const {data:roots,error}=await sb.storage.from('recordings').list('',{limit:1000});
         if(error) throw error;
         for(const root of roots.filter(x=>!x.id && /^[a-f0-9-]{36}$/i.test(x.name))){
           const {data,error}=await sb.storage.from('recordings').list(root.name,{limit:1000});
           if(error) throw error;
-          for(const f of data) paths.add(root.name+'/'+f.name);
+          for(const f of data) {const p=root.name+'/'+f.name;paths.add(p);dates.set(p,f.created_at);}
         }
       }
       const found=[];
       for(const path of paths){
         const m=/^[a-f0-9-]{36}\/(\d+)-(\d+)-(story_\d+)-[a-f0-9-]+\.(webm|mp4|ogg|wav)$/i.exec(path);
         if(!m || +m[1]<1 || +m[1]>89) continue;
-        found.push({num:+m[1],stage:m[2],storyId:m[3],storyTitle:appState.stories.find(x=>x.id===m[3])?.title || m[3],path,approved:approved.has(path)});
+        found.push({num:+m[1],stage:m[2],storyId:m[3],storyTitle:appState.stories.find(x=>x.id===m[3])?.title || m[3],path,createdAt:dates.get(path),approved:approved.has(path)});
       }
       cloudArchive=found;
       for(const st of Object.values(appState.students)) st.recordingsByStage={};
-      for(const r of found) getStudentData(r.num).recordingsByStage[r.stage]=r;
+      for(const r of found.sort((a,b)=>Number(a.approved)-Number(b.approved))) getStudentData(r.num).recordingsByStage[r.stage]=r;
     }
     async function playCloud(path,button){
       button.disabled=true;
@@ -2295,7 +2305,7 @@
         .filter(({ name, num }) => {
           if (!matchesRangeFilter(num)) return false;
           const stageBadges = getCurrentStageBadges(num);
-          const hasRec = Boolean(getCurrentStageRecording(num));
+          const hasRec = submitted(num) || Boolean(getCurrentStageRecording(num));
           const hasBadges = Array.isArray(stageBadges) && stageBadges.length > 0;
           if (activeStatusFilter === "recorded" && !hasRec) return false;
           if (activeStatusFilter === "pending" && hasRec) return false;
@@ -2321,7 +2331,7 @@
               <div class="tile-head">
                 <span class="tile-num">رقم ${num}</span>
                 <span class="tile-status ${rec ? "done" : "wait"}">
-                  ${rec ? "تم التسجيل" : "بانتظار التسجيل"}
+                  ${rec ? "تم التسجيل" : submitted(num) ? "بانتظار اعتماد المعلمة" : !submissionReady ? "جارٍ التحقق" : "بانتظار التسجيل"}
                 </span>
               </div>
               <div class="tile-name" onclick="openStudentModal(${num})">${esc(name)}</div>
@@ -2329,8 +2339,8 @@
             </div>
 
             <div class="tile-actions">
-              <button class="tile-main-btn" type="button" onclick="openStudentModal(${num})">
-                ${rec ? "🎧 الاستماع" : "🎙️ تسجيل"}
+              <button class="tile-main-btn" type="button" onclick="openStudentModal(${num})" ${!rec && (submitted(num)||!submissionReady) ? "disabled" : ""}>
+                ${rec ? "🎧 الاستماع" : submitted(num) ? "⏳ بانتظار الاعتماد" : !submissionReady ? "جارٍ التحقق" : "🎙️ تسجيل"}
               </button>
               <button id="tileLikeBtn_${num}" class="like-only-btn ${sData.liked ? "liked" : ""}" type="button" onclick="toggleStudentLike(${num})">
                 👍 <span>${sData.likes || 0}</span>
@@ -2448,6 +2458,8 @@
             ${existingRec.approved ? audioButton(existingRec) : "بانتظار الاعتماد"}
           </div>
         `;
+      } else if(submitted(num)||!submissionReady) {
+        recBlockHtml = `<div class="locked-banner">${submitted(num)?"تم الإرسال – بانتظار اعتماد المعلمة":"جارٍ التحقق من حالة التسجيل"}</div>`;
       } else {
         recBlockHtml = `
           <div class="reader-panel">
@@ -2546,6 +2558,7 @@
     async function beginRealMicRecording() {
       const fb = document.getElementById("studentRecFeedback");
       if (fb) fb.textContent = "";
+      try {await loadSubmissionStatus(); if(submitted(openedStudentNum)) {openStudentModal(openedStudentNum);return;}} catch(e){if(fb)fb.textContent="تعذر التحقق من حالة التسجيل";return;}
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         if (fb) fb.textContent = "متصفحك لا يدعم التسجيل الصوتي المباشر.";
         const startBtn = document.getElementById("startRecBtn");
@@ -2705,16 +2718,20 @@
         let check=await sb.rpc('hikaya_student_verified');
         if(check.error) throw check.error;
         if(!check.data){const code=prompt('أدخل رمز الطلاب المكون من 8 أرقام'); if(code===null) throw new Error('تم إلغاء الإرسال'); const result=await sb.rpc('hikaya_verify_code',{p_code:code.trim()}); if(result.error) throw result.error; if(!result.data) throw new Error('الرمز غير صحيح أو تم تجاوز عدد المحاولات');}
+        await loadSubmissionStatus();
+        if(submissionKeys.has(submissionKey(num,stage))) throw new Error("سبق إرسال تسجيل لهذه المرحلة");
         const blob=await (await fetch(audio)).blob();
         const ext=blob.type.includes('mp4')?'mp4':blob.type.includes('ogg')?'ogg':blob.type.includes('wav')?'wav':'webm';
         const storyId=sel && sel.value!=="mandatory" ? sel.value : getActiveMandatoryStory().id;
         const path=`${session.user.id}/${num}-${stage}-${storyId}-${crypto.randomUUID()}.${ext}`;
         const {error}=await sb.storage.from('recordings').upload(path,blob,{contentType:blob.type,upsert:false});
         if(error) throw error;
+        submissionKeys.add(submissionKey(num,stage));
       } catch(e){ if(fb) fb.textContent='لم يتم الإرسال: '+e.message; return; }
       finally {cloudBusy=false;if(button)button.disabled=false;}
       playCelebrationTone(); triggerConfetti();
       closeModal('studentModal');
+      refreshAllViews();
       alert('تم إرسال التسجيل للمعلمة بنجاح. سيظهر بعد الاعتماد.');
     }
 
@@ -2850,10 +2867,8 @@
                 />
               </td>
               <td>
-                ${rec
-                  ? `<div style="font-size:0.78rem; font-weight:800; color:var(--navy-dark);">${esc(rec.storyTitle)}</div>${audioButton(rec)} <button class="btn-green" onclick="toggleApproval('${esc(rec.path)}',${rec.approved})">${rec.approved?"إلغاء النشر":"اعتماد ونشر"}</button> ${deleteAudioButton(rec)}`
-                  : `<span class="badge-thin-subtitle">لم يسجل بعد</span>`
-                }
+                ${(()=>{const records=cloudArchive.filter(r=>r.num===num&&String(r.stage)===String(appState.stageNumber));return records.length?`<strong>عدد التسجيلات: ${records.length}</strong>`+records.map((r,i)=>`<div style="padding:8px;border-bottom:1px solid #ddd"><strong>التسجيل ${i+1}</strong> — ${esc(r.storyTitle)}<div>${r.createdAt?esc(new Date(r.createdAt).toLocaleString('ar-SA')):''}</div>${audioButton(r)} <button class="btn-green" onclick="toggleApproval('${esc(r.path)}',${r.approved})">${r.approved?'إلغاء النشر':'اعتماد ونشر'}</button> ${deleteAudioButton(r)}</div>`).join(''):'لم يسجل بعد';})()}
+
               </td>
               <td>${badgesLabel}</td>
               <td><strong>👍 ${sData.likes || 0}</strong></td>
