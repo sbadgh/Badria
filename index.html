@@ -1944,7 +1944,7 @@
       for(const path of paths){
         const m=/^[a-f0-9-]{36}\/(\d+)-(\d+)-(story_\d+)-[a-f0-9-]+\.(webm|mp4|ogg|wav)$/i.exec(path);
         if(!m || +m[1]<1 || +m[1]>89) continue;
-        found.push({num:+m[1],stage:m[2],storyTitle:appState.stories.find(x=>x.id===m[3])?.title || m[3],path,approved:approved.has(path)});
+        found.push({num:+m[1],stage:m[2],storyId:m[3],storyTitle:appState.stories.find(x=>x.id===m[3])?.title || m[3],path,approved:approved.has(path)});
       }
       cloudArchive=found;
       for(const st of Object.values(appState.students)) st.recordingsByStage={};
@@ -1963,14 +1963,14 @@
       const q=sb.from('hikaya_approved_recordings');
       const {error}=await (approved?q.delete().eq('object_path',path):q.insert({object_path:path}));
       if(error){alert(error.message);return;}
-      await loadCloudRecordings(true);refreshAllViews();renderCloudLibrary();
+      await loadShared(true);await loadCloudRecordings(true);refreshAllViews();renderCloudLibrary();
     }
     function renderCloudLibrary(){
       const el=document.getElementById('cloudLibrary'); if(!el)return;
       const teacher=document.getElementById('teacherDashboardSection').classList.contains('visible') && isTeacherLoggedIn;
-      el.innerHTML='<h3>🎧 مكتبة التسجيلات '+(teacher?'— إدارة الاعتماد':'المعتمدة')+'</h3><button class="btn-blue" onclick="refreshCloudLibrary()">تحديث التسجيلات</button>'+cloudArchive.filter(r=>teacher||r.approved).map(r=>`<div style="padding:10px;border-bottom:1px solid #ddd">الطالب ${r.num} — المرحلة ${esc(r.stage)} — ${esc(r.storyTitle)} ${audioButton(r)} ${teacher?`<button class="btn-green" onclick="toggleApproval('${esc(r.path)}',${r.approved})">${r.approved?'إلغاء النشر':'اعتماد ونشر'}</button>`:''}</div>`).join('');
+      el.innerHTML='<h3>🎧 مكتبة التسجيلات '+(teacher?'— إدارة الاعتماد':'المعتمدة')+'</h3><button class="btn-blue" onclick="refreshCloudLibrary()">تحديث التسجيلات</button>'+cloudArchive.filter(r=>teacher||r.approved).map(r=>`<div style="padding:10px;border-bottom:1px solid #ddd">${esc(appState.studentsNames[r.num-1])} — المرحلة ${esc(r.stage)} — ${esc(r.storyTitle)} ${audioButton(r)} ${teacher?`<button class="btn-green" onclick="toggleApproval('${esc(r.path)}',${r.approved})">${r.approved?'إلغاء النشر':'اعتماد ونشر'}</button>`:''}</div>`).join('');
     }
-    async function refreshCloudLibrary(){try{await loadCloudRecordings(isTeacherLoggedIn);refreshAllViews();renderCloudLibrary();}catch(e){alert('تعذر تحديث التسجيلات: '+e.message);}}
+    async function refreshCloudLibrary(){try{await loadShared(isTeacherLoggedIn);await loadCloudRecordings(isTeacherLoggedIn);refreshAllViews();renderCloudLibrary();}catch(e){alert('تعذر تحديث التسجيلات: '+e.message);}}
     let isTeacherLoggedIn = false;
 
     function saveAppState() {
@@ -2064,31 +2064,31 @@
     function hasTeacherEvaluatedCurrentRecording(num) {
       const rec = getCurrentStageRecording(num);
       const badges = getCurrentStageBadges(num);
-      return Boolean(rec && Array.isArray(badges) && badges.length > 0);
+      return Boolean(rec && rec.approved && Array.isArray(badges) && badges.length > 0);
     }
 
     function getActiveMandatoryStory() {
       return appState.stories.find(s => s.id === appState.activeStoryId) || appState.stories[0];
     }
 
-    function advanceToNextStoryCycle() {
+    async function advanceToNextStoryCycle() {
       const idx = appState.stories.findIndex(s => s.id === appState.activeStoryId);
       const nextIdx = (idx + 1) % appState.stories.length;
-      appState.activeStoryId = appState.stories[nextIdx].id;
-      appState.stageNumber += 1;
-      appState.cycleStart = Date.now();
+      if(!await setSettings({active_story_id:appState.stories[nextIdx].id,stage_number:appState.stageNumber+1,cycle_start:new Date().toISOString()})) return false;
       saveAppState();
       refreshAllViews();
     }
 
-    function resetThreeDayCycle() {
-      appState.cycleStart = Date.now();
+    async function resetThreeDayCycle() {
+      if(!await setSettings({cycle_start:new Date().toISOString()})) return false;
       saveAppState();
       updateCountdownClock();
+      return true;
     }
 
     /* لا تفتح القصة الثانية تلقائياً إلا بعد انتهاء مدة الـ 3 أيام كاملة */
     function checkAutoThreeDayCycle() {
+      if(!sharedReady) return;
       const now = Date.now();
       let updated = false;
       while (now - appState.cycleStart >= THREE_DAYS_MS) {
@@ -2146,7 +2146,7 @@
     /* لوحة الشرف وفرسان الحكاية: الأوسمة الذهبية والفضية والبرونزية بالأعلى وتحتها مساحة فارغة، ولا يظهر اسم الطالب إلا بعد تسجيل 3 قصص فأكثر */
     function countStudentTotalRecordings(sData) {
       const recMap = sData.recordingsByStage || {};
-      return Object.values(recMap).filter(Boolean).length;
+      return sData.approvedCount || 0;
     }
 
     function renderHonorAndStats() {
@@ -2166,11 +2166,11 @@
         );
         const likesCount = sData.likes || 0;
 
-        if (recordedStoriesCount >= 3 && totalStudentBadges > 0) {
+        if (recordedStoriesCount >= 3) {
           eligibleKnights.push({
             num,
             name,
-            score: totalStudentBadges * 100 + recordedStoriesCount * 20 + likesCount * 5
+            score: recordedStoriesCount * 100000 + Math.min(likesCount,9999), count: recordedStoriesCount
           });
         }
       });
@@ -2191,9 +2191,9 @@
       const medals = ["🥇", "🥈", "🥉"];
       document.getElementById("knightsPodium").innerHTML = topThreeSlots.map((item, i) => `
         <div class="podium-card ${i === 0 ? "first-rank" : ""}">
-          <div class="rank-medal">${medals[i]}</div>
+          <div class="rank-medal">${item ? medalText(item.count) : medals[i]}</div>
           ${item
-            ? `<div class="podium-name">${item.name}</div>`
+            ? `<div class="podium-name">${esc(item.name)}</div>`
             : `<div class="podium-empty-slot" aria-hidden="true"></div>`
           }
         </div>
@@ -2216,9 +2216,9 @@
         const p = parts[i + 1] || "";
         if (s) sentences.push(`${s}${p}`);
       }
-      if (!sentences.length) return rawText;
+      if (!sentences.length) return esc(rawText);
       return sentences.map((sent, idx) =>
-        `<span class="touch-sentence ${idx === 0 ? "selected" : ""}" onclick="selectTouchSentence(this)">${sent}</span>`
+        `<span class="touch-sentence ${idx === 0 ? "selected" : ""}" onclick="selectTouchSentence(this)">${esc(sent)}</span>`
       ).join(" ");
     }
 
@@ -2313,8 +2313,8 @@
                   ${rec ? "تم التسجيل" : "بانتظار التسجيل"}
                 </span>
               </div>
-              <div class="tile-name" onclick="openStudentModal(${num})">${name}</div>
-              <div class="tile-badges">${badgesChips}</div>
+              <div class="tile-name" onclick="openStudentModal(${num})">${esc(name)}</div>
+              <div class="tile-badges">${badgesChips}</div>${medalProgress(sData.approvedCount || 0)}
             </div>
 
             <div class="tile-actions">
@@ -2330,23 +2330,18 @@
       }).join("");
     }
 
-    function toggleStudentLike(num) {
-      const sData = getStudentData(num);
-      if (sData.liked) {
-        sData.likes = Math.max(0, (sData.likes || 0) - 1);
-        sData.liked = false;
-      } else {
-        sData.likes = (sData.likes || 0) + 1;
-        sData.liked = true;
-        playCelebrationTone();
-      }
-      saveAppState();
-      renderHonorAndStats();
-      renderStudentsGrid();
-      if (isTeacherLoggedIn) renderTeacherRosterTable();
-      if (openedStudentNum === num) {
-        openStudentModal(num);
-      }
+    async function toggleStudentLike(num) {
+      if(likeBusy) return; likeBusy=true;
+      try {
+        let {data:{session}}=await sb.auth.getSession();
+        if(!session) {alert('أرسل تسجيلك الأول وتحقق من رمز الطلاب لتتمكن من الإعجاب.');return;}
+        const st=getStudentData(num);
+        const q=sb.from('hikaya_likes');
+        const {error}=await (st.liked?q.delete().eq('student_number',num).eq('user_id',session.user.id):q.insert({student_number:num,user_id:session.user.id}));
+        if(error) throw error;
+        await loadShared();renderHonorAndStats();renderStudentsGrid();if(isTeacherLoggedIn)renderTeacherRosterTable();
+        if(openedStudentNum===num && !draftAudioBase64 && (!recorderObj || recorderObj.state==='inactive')) openStudentModal(num);
+      }catch(e){alert('تعذر حفظ الإعجاب: '+e.message);}finally{likeBusy=false;}
     }
 
     /* نافذة الطالب والتسجيل الصوتي النقي (حتى 01:30 + استماع وإعادة تسجيل قبل الإرسال + إعجاب 👍 فقط + إخفاء النص السابق بعد الإرسال + الشهادة بعد تقييم المعلمة) */
@@ -2438,7 +2433,7 @@
             ✅ تم إرسال تسجيل هذه القصة بنجاح. لا يظهر النص السابق مرة أخرى حتى فتح القصة الجديدة.
           </div>
           <div class="reader-panel">
-            <div style="font-weight: 900; color: var(--navy-dark); margin-bottom: 6px;">🎧 المقطع الصوتي المسجل: ${existingRec.storyTitle}</div>
+            <div style="font-weight: 900; color: var(--navy-dark); margin-bottom: 6px;">🎧 المقطع الصوتي المسجل: ${esc(existingRec.storyTitle)}</div>
             ${existingRec.approved ? audioButton(existingRec) : "بانتظار الاعتماد"}
           </div>
         `;
@@ -2453,8 +2448,8 @@
               </div>
             </div>
             <select id="studentStoryChoice" class="field-select" onchange="updateStudentPassage()">
-              <option value="mandatory">القصة الإلزامية: ${activeStory.title}</option>
-              ${appState.stories.map(st => `<option value="${st.id}">${st.title}</option>`).join("")}
+              <option value="mandatory">القصة الإلزامية: ${esc(activeStory.title)}</option>
+              ${appState.stories.map(st => `<option value="${st.id}">${esc(st.title)}</option>`).join("")}
             </select>
             <div class="reader-passage" id="studentModalPassage" style="font-size: ${currentReaderFontSize}rem;">${buildTouchSentencesHtml(activeStory.text)}</div>
           </div>
@@ -2485,7 +2480,7 @@
       }
 
       document.getElementById("studentModalContent").innerHTML = `
-        ${recBlockHtml}
+        ${medalProgress(sData.approvedCount || 0)}${recBlockHtml}
         <div style="margin-top: 10px;">
           <div style="font-weight: 900; color: var(--navy-dark); margin-bottom: 6px;">🏅 تقييم وأوسمة المعلمة:</div>
           ${badgesSection}
@@ -2701,7 +2696,7 @@
         if(!check.data){const code=prompt('أدخل رمز الطلاب المكون من 8 أرقام'); if(code===null) throw new Error('تم إلغاء الإرسال'); const result=await sb.rpc('hikaya_verify_code',{p_code:code.trim()}); if(result.error) throw result.error; if(!result.data) throw new Error('الرمز غير صحيح أو تم تجاوز عدد المحاولات');}
         const blob=await (await fetch(audio)).blob();
         const ext=blob.type.includes('mp4')?'mp4':blob.type.includes('ogg')?'ogg':blob.type.includes('wav')?'wav':'webm';
-        const storyId=appState.stories.find(x=>x.title===chosenTitle)?.id || 'story_1';
+        const storyId=sel && sel.value!=="mandatory" ? sel.value : getActiveMandatoryStory().id;
         const path=`${session.user.id}/${num}-${stage}-${storyId}-${crypto.randomUUID()}.${ext}`;
         const {error}=await sb.storage.from('recordings').upload(path,blob,{contentType:blob.type,upsert:false});
         if(error) throw error;
@@ -2753,7 +2748,7 @@
 
     async function openTeacherLoginOrDash() {
       const {data:{session}}=await sb.auth.getSession();
-      if(session?.user?.id===teacherId){try{await loadCloudRecordings(true);showTeacherDashboard();renderCloudLibrary();return;}catch(e){alert(e.message);return;}}
+      if(session?.user?.id===teacherId){try{await loadShared(true);await loadCloudRecordings(true);showTeacherDashboard();renderCloudLibrary();return;}catch(e){alert(e.message);return;}}
       isTeacherLoggedIn=false;
       if (isTeacherLoggedIn) {
         showTeacherDashboard();
@@ -2780,7 +2775,7 @@
         const {data,error}=result;
         if(error) throw error;
         if(data.user.id!==teacherId){await sb.auth.signOut();throw new Error('هذا الحساب غير مصرح له');}
-        await loadCloudRecordings(true);
+        await loadShared(true);await loadCloudRecordings(true);
         closeModal('teacherPinModal');showTeacherDashboard();renderCloudLibrary();
       } catch(e){msg.textContent=e.message;} finally {button.disabled=false;}
     }
@@ -2798,9 +2793,10 @@
       renderTeacherRosterTable();
     }
 
-    function updateStudentNameInline(num, newVal) {
+    async function updateStudentNameInline(num, newVal) {
       const cleaned = newVal.trim();
       if (!cleaned) return;
+      if(!await writeCloud(sb.from("hikaya_students").upsert({student_number:num,display_name:cleaned}))) return;
       appState.studentsNames[num - 1] = cleaned;
       saveAppState();
       renderHonorAndStats();
@@ -2838,13 +2834,13 @@
                 <input
                   type="text"
                   class="editable-name-input"
-                  value="${name.replace(/"/g, "&quot;")}"
+                  value="${esc(name)}"
                   onchange="updateStudentNameInline(${num}, this.value)"
                 />
               </td>
               <td>
                 ${rec
-                  ? `<div style="font-size:0.78rem; font-weight:800; color:var(--navy-dark);">${rec.storyTitle}</div>${audioButton(rec)} <button class="btn-green" onclick="toggleApproval('${esc(rec.path)}',${rec.approved})">${rec.approved?"إلغاء النشر":"اعتماد ونشر"}</button>`
+                  ? `<div style="font-size:0.78rem; font-weight:800; color:var(--navy-dark);">${esc(rec.storyTitle)}</div>${audioButton(rec)} <button class="btn-green" onclick="toggleApproval('${esc(rec.path)}',${rec.approved})">${rec.approved?"إلغاء النشر":"اعتماد ونشر"}</button>`
                   : `<span class="badge-thin-subtitle">لم يسجل بعد</span>`
                 }
               </td>
@@ -2870,7 +2866,7 @@
       const stageBadges = getCurrentStageBadges(num);
       const rec = getCurrentStageRecording(num);
 
-      document.getElementById("awardModalTitle").textContent = `🏅 أوسمة الطالب: ${name} (رقم ${num})`;
+      document.getElementById("awardModalTitle").textContent = `🏅 أوسمة الطالب: ${esc(name)} (رقم ${num})`;
 
       const cardsHtml = BADGES_CATALOG.map(b => {
         const active = stageBadges.includes(b.id);
@@ -2896,10 +2892,12 @@
       openModal("awardModal");
     }
 
-    function toggleAwardInModal(num, badgeId) {
+    async function toggleAwardInModal(num, badgeId) {
       const sData = getStudentData(num);
       const stageKey = String(appState.stageNumber);
       const list = sData.badgesByStage[stageKey] || [];
+      const key=stageKey+":"+badgeId;
+      if(!await writeCloud(list.includes(badgeId)?sb.from("hikaya_badges").delete().eq("student_number",num).eq("badge_name",key):sb.from("hikaya_badges").upsert({student_number:num,badge_name:key}))) return;
       if (list.includes(badgeId)) {
         sData.badgesByStage[stageKey] = list.filter(id => id !== badgeId);
       } else {
@@ -2931,7 +2929,7 @@
       openModal("namesManagerModal");
     }
 
-    function saveBulkNames() {
+    async function saveBulkNames() {
       const lines = document.getElementById("namesBulkTextarea").value
         .split("\n")
         .map(s => s.trim())
@@ -2942,6 +2940,7 @@
         msg.textContent = `يجب أن تحتوي القائمة على 89 اسمًا تمامًا (العدد الحالي: ${lines.length}).`;
         return;
       }
+      if(!await writeCloud(sb.from("hikaya_students").upsert(lines.map((display_name,i)=>({student_number:i+1,display_name}))))) return;
       appState.studentsNames = lines;
       saveAppState();
       refreshAllViews();
@@ -2961,7 +2960,9 @@
       URL.revokeObjectURL(url);
     }
 
-    function resetDefaultNames() {
+    async function resetDefaultNames() {
+      if(!confirm("استعادة جميع الأسماء الافتراضية؟")) return;
+      if(!await writeCloud(sb.from("hikaya_students").upsert(DEFAULT_STUDENTS_89.map((display_name,i)=>({student_number:i+1,display_name}))))) return;
       appState.studentsNames = [...DEFAULT_STUDENTS_89];
       document.getElementById("namesBulkTextarea").value = appState.studentsNames.join("\n");
       saveAppState();
@@ -2989,8 +2990,8 @@
         return `
           <div class="schedule-row ${isCurrent ? "active-story" : ""}">
             <div style="flex: 1; min-width: 220px;">
-              <div style="font-weight: 900; color: var(--navy-dark);">${idx + 1}. ${st.title}</div>
-              <div class="badge-thin-subtitle">${st.text}</div>
+              <div style="font-weight: 900; color: var(--navy-dark);">${idx + 1}. ${esc(st.title)}</div>
+              <div class="badge-thin-subtitle">${esc(st.text)}</div><button class="btn-blue" onclick="editCloudStory('${esc(st.id)}')">تعديل القصة</button>
             </div>
             <div>
               ${isCurrent
@@ -3003,10 +3004,8 @@
       }).join("");
     }
 
-    function activateScheduledStory(storyId) {
-      appState.activeStoryId = storyId;
-      appState.stageNumber += 1;
-      appState.cycleStart = Date.now();
+    async function activateScheduledStory(storyId) {
+      if(!await setSettings({active_story_id:storyId,stage_number:appState.stageNumber+1,cycle_start:new Date().toISOString()})) return;
       saveAppState();
       refreshAllViews();
       renderTeacherStoriesManager();
@@ -3015,22 +3014,23 @@
       fb.textContent = "تم تفعيل القصة الإلزامية وبدء دورة الـ 3 أيام الجديدة.";
     }
 
-    function handleNextStoryClick() {
-      advanceToNextStoryCycle();
+    async function handleNextStoryClick() {
+      if(await advanceToNextStoryCycle()===false) return;
       renderTeacherStoriesManager();
       const fb = document.getElementById("scheduleFeedback");
       fb.style.color = "#059669";
       fb.textContent = "تم الانتقال إلى القصة الإلزامية التالية بنجاح.";
     }
 
-    function handleResetTimerClick() {
-      resetThreeDayCycle();
+    async function handleResetTimerClick() {
+      if(!await resetThreeDayCycle()) return;
       const fb = document.getElementById("scheduleFeedback");
       fb.style.color = "#059669";
       fb.textContent = "تمت إعادة ضبط عداد الـ 3 أيام للقصة الحالية.";
     }
 
-    function addScheduledStory() {
+    async function editCloudStory(id){const st=appState.stories.find(x=>x.id===id);if(!st)return;const title=prompt('عنوان القصة',st.title);if(!title?.trim())return;const content=prompt('نص القصة',st.text);if(!content?.trim())return;if(!await writeCloud(sb.from('hikaya_stories').update({title:title.trim(),content:content.trim()}).eq('id',id)))return;st.title=title.trim();st.text=content.trim();saveAppState();refreshAllViews();renderTeacherStoriesManager();}
+    async function addScheduledStory() {
       const titleInput = document.getElementById("newScheduleTitle");
       const textInput = document.getElementById("newScheduleText");
       const fb = document.getElementById("scheduleFeedback");
@@ -3044,6 +3044,7 @@
       }
 
       const newId = "story_" + Date.now();
+      if(!await writeCloud(sb.from("hikaya_stories").upsert({id:newId,title,content:text,sort_order:appState.stories.length}))) return;
       appState.stories.push({ id: newId, title, text });
       titleInput.value = "";
       textInput.value = "";
@@ -3061,11 +3062,10 @@
       openModal("schoolSettingsModal");
     }
 
-    function saveSchoolSettings() {
+    async function saveSchoolSettings() {
       const nextPin = document.getElementById("settingsPinInput").value.trim();
       const nextPrincipal = document.getElementById("settingsPrincipalInput").value.trim();
-      if (nextPin) appState.teacherPass = nextPin;
-      if (nextPrincipal) appState.principalName = nextPrincipal;
+      if(nextPrincipal && !await setSettings({principal_name:nextPrincipal})) return;
       saveAppState();
       syncFooterText();
       document.getElementById("settingsFeedback").textContent = "تم حفظ الإعدادات بنجاح.";
@@ -3096,14 +3096,14 @@
           <div class="cert-org">🏫 مدرسة الإبداع للطفولة المبكرة — مبادرة حكاية بصوتي 🎙️📚</div>
           <div class="cert-title">شهادة شكر وتقدير</div>
           <p style="font-weight: 700; font-size: 1.05rem;">تُمنح هذه الشهادة للطالب المبدع:</p>
-          <div class="cert-student">${name}</div>
+          <div class="cert-student">${esc(name)}</div>
           <p style="font-weight: 700; margin-bottom: 10px;">
-            تقديرًا لمشاركته المتميزة في قراءة وإلقاء حكاية: <strong>«${storyTitle}»</strong>
+            تقديرًا لمشاركته المتميزة في قراءة وإلقاء حكاية: <strong>«${esc(storyTitle)}»</strong>
           </p>
           <div>${earnedCards}</div>
           <div class="cert-sigs">
             <div>إعداد المعلمة: 👩‍🏫 بدرية حكمي</div>
-            <div>مديرة المدرسة: ${appState.principalName}</div>
+            <div>مديرة المدرسة: ${esc(appState.principalName)}</div>
           </div>
         </div>
       `;
@@ -3119,11 +3119,40 @@
       if (isTeacherLoggedIn) renderTeacherRosterTable();
     }
 
+    let sharedReady=false, likeBusy=false, syncBusy=false;
+    function medalText(n){return n>=10?'🥇 ذهبي':n>=6?'🥈 فضي':n>=3?'🥉 برونزي':'🌟 قارئ واعد';}
+    function medalProgress(n){const target=n<3?3:n<6?6:10;return `<div style="padding:8px;font-size:.85rem">${medalText(n)} — ${n} قصة معتمدة<progress style="width:100%" max="${target}" value="${Math.min(n,target)}"></progress>${n>=10?'أحسنت يا فارس الحكاية!':'بقي '+(target-n)+' للحصول على الوسام التالي'}</div>`;}
+    async function writeCloud(query){try{const {error}=await query;if(error)throw error;return true;}catch(e){alert('لم يتم الحفظ في قاعدة البيانات: '+e.message);return false;}}
+    async function rows(table){let all=[];for(let i=0;;i+=500){const {data,error}=await sb.from(table).select('*').range(i,i+499);if(error)throw error;all.push(...data);if(data.length<500)return all;}}
+    function applySettings(r){appState.activeStoryId=r.active_story_id||appState.stories[0].id;appState.stageNumber=r.stage_number;appState.cycleStart=Date.parse(r.cycle_start);appState.principalName=r.principal_name||appState.principalName;}
+    async function setSettings(patch){const r={id:1,active_story_id:appState.activeStoryId,stage_number:appState.stageNumber,cycle_start:new Date(appState.cycleStart).toISOString(),principal_name:appState.principalName,...patch};if(!await writeCloud(sb.from('hikaya_settings').upsert(r)))return false;applySettings(r);return true;}
+    async function loadShared(teacher=false){
+      const {data:{session}}=await sb.auth.getSession();teacher=teacher&&session?.user?.id===teacherId;
+      let [names,stories,badges,likes,ach,settings]=await Promise.all(['hikaya_students','hikaya_stories','hikaya_badges','hikaya_likes','hikaya_achievements','hikaya_settings'].map(rows));
+      if(teacher&&!settings.length){
+        if(!confirm('تهيئة المزامنة لأول مرة من بيانات هذا الجهاز؟ افتحي من جهاز المعلمة الذي يحتوي الأسماء والقصص الصحيحة.'))throw Error('تم إلغاء التهيئة');
+        if(!names.length&&!await writeCloud(sb.from('hikaya_students').upsert(appState.studentsNames.map((display_name,i)=>({student_number:i+1,display_name})))))throw Error('تعذر تهيئة الأسماء');
+        if(!stories.length&&!await writeCloud(sb.from('hikaya_stories').upsert(appState.stories.map((x,i)=>({id:x.id,title:x.title,content:x.text,sort_order:i})))))throw Error('تعذر تهيئة القصص');
+        if(!await setSettings({}))throw Error('تعذر تهيئة الإعدادات');
+        return loadShared(false);
+      }
+      if(!settings.length)return;
+      appState.studentsNames=[...DEFAULT_STUDENTS_89];for(const r of names)if(r.student_number>=1&&r.student_number<=89)appState.studentsNames[r.student_number-1]=r.display_name;
+      if(stories.length)appState.stories=stories.sort((a,b)=>a.sort_order-b.sort_order||a.id.localeCompare(b.id)).map(x=>({id:x.id,title:x.title,text:x.content}));
+      applySettings(settings[0]);sharedReady=true;
+      for(let i=1;i<=89;i++){const st=getStudentData(i);st.badgesByStage={};st.likes=0;st.liked=false;st.approvedCount=0;}
+      for(const r of badges){const [stage,id]=r.badge_name.split(':');if(!id)continue;const st=getStudentData(r.student_number);(st.badgesByStage[stage]??=[]).push(id);}
+      for(const r of likes){const st=getStudentData(r.student_number);st.likes++;if(r.user_id===session?.user?.id)st.liked=true;}
+      for(const r of ach)getStudentData(r.student_number).approvedCount=Number(r.stories_count);
+      saveAppState();
+    }
+    async function syncPublic(){if(syncBusy||cloudBusy||isTeacherLoggedIn||document.querySelector('.modal.open')||openedStudentNum!==null)return;syncBusy=true;try{await loadShared();await loadCloudRecordings(false);refreshAllViews();renderCloudLibrary();}catch(e){console.warn(e);}finally{syncBusy=false;}}
+    setInterval(syncPublic,30000);
     /* التهيئة والتشغيل الفوري */
     refreshAllViews();
     const library=document.createElement('section'); library.id='cloudLibrary'; library.style.cssText='max-width:1100px;margin:20px auto;padding:18px;background:white;color:#17335b;border-radius:16px;direction:rtl';
     document.body.appendChild(library);
-    (async()=>{try{const {data:{session}}=await sb.auth.getSession();isTeacherLoggedIn=session?.user?.id===teacherId;await loadCloudRecordings(isTeacherLoggedIn);refreshAllViews();renderCloudLibrary();}catch(e){library.textContent='تعذر تحميل المكتبة: '+e.message;}})();
+    (async()=>{try{const {data:{session}}=await sb.auth.getSession();isTeacherLoggedIn=session?.user?.id===teacherId;await loadShared(isTeacherLoggedIn);await loadCloudRecordings(isTeacherLoggedIn);refreshAllViews();renderCloudLibrary();}catch(e){library.textContent='تعذر تحميل المكتبة: '+e.message;}})();
     setInterval(updateCountdownClock, 1000);
   </script>
 </body>
