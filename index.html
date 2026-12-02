@@ -1969,6 +1969,8 @@
         const {data,error}=await sb.storage.from('recordings').remove([path]);
         if(error) throw error;
         if(!data?.length) throw Error('لم يؤكد التخزين حذف الملف. تحققي من صلاحية الحذف للمعلمة.');
+        const release=await sb.rpc('hikaya_release_submission',{p_path:path});
+        if(release.error) throw release.error;
         closeModal('awardModal');
         await loadShared(true); await loadCloudRecordings(true); refreshAllViews(); renderCloudLibrary();
         alert('تم حذف التسجيل.');
@@ -2723,9 +2725,16 @@
         const blob=await (await fetch(audio)).blob();
         const ext=blob.type.includes('mp4')?'mp4':blob.type.includes('ogg')?'ogg':blob.type.includes('wav')?'wav':'webm';
         const storyId=sel && sel.value!=="mandatory" ? sel.value : getActiveMandatoryStory().id;
-        const path=`${session.user.id}/${num}-${stage}-${storyId}-${crypto.randomUUID()}.${ext}`;
+        const lockKey=`hikaya_upload_lock:${session.user.id}:${num}:${stage}`;
+        let path=localStorage.getItem(lockKey);
+        if(!path){path=`${session.user.id}/${num}-${stage}-${storyId}-${crypto.randomUUID()}.${ext}`;localStorage.setItem(lockKey,path);}
+        if(!path.endsWith('.'+ext) || !path.includes('-'+storyId+'-')) throw new Error('أعيد المحاولة بالقصة ونوع التسجيل السابقين أو تواصل مع المعلمة لتحرير الحجز');
+        const reservation=await sb.rpc('hikaya_reserve_submission',{p_student:num,p_stage:stage,p_path:path});
+        if(reservation.error) throw reservation.error;
+        if(!reservation.data) throw new Error('يوجد حجز لهذه المرحلة. إذا تعذر الإرسال تواصل مع المعلمة');
         const {error}=await sb.storage.from('recordings').upload(path,blob,{contentType:blob.type,upsert:false});
         if(error) throw error;
+        localStorage.removeItem(lockKey);
         submissionKeys.add(submissionKey(num,stage));
       } catch(e){ if(fb) fb.textContent='لم يتم الإرسال: '+e.message; return; }
       finally {cloudBusy=false;if(button)button.disabled=false;}
