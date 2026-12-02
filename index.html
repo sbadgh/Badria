@@ -1642,8 +1642,8 @@
         <h3 class="modal-top-title">🔐 دخول لوحة المعلمة</h3>
         <button class="modal-close-x" id="closeTeacherPinModal" type="button" aria-label="إغلاق" onclick="closeTeacherPinModalBox()">✕</button>
       </div>
-      <p style="margin-bottom: 10px; font-weight: 800;">أدخلي رمز الدخول الخاص بالمعلمة:</p>
-      <input type="password" id="teacherPinInput" class="field-input" placeholder="أدخلي رمز الدخول (الافتراضي: 1234)" onkeydown="if(event.key==='Enter') verifyTeacherPin()" />
+      <p style="margin-bottom: 10px; font-weight: 800;">أدخلي البريد الإلكتروني وكلمة مرور حساب Supabase Authentication:</p>
+      <input type="email" id="teacherEmailInput" class="field-input" placeholder="البريد الإلكتروني" /><input type="password" id="teacherPinInput" class="field-input" placeholder="كلمة المرور" onkeydown="if(event.key==='Enter') verifyTeacherPin()" />
       <div class="feedback-note" id="teacherPinMsg" style="color: #dc2626;"></div>
       <button class="btn-blue" id="teacherPinSubmit" type="button" onclick="verifyTeacherPin()">دخول إلى اللوحة</button>
     </div>
@@ -1719,7 +1719,7 @@
         <h3 class="modal-top-title">⚙️ إعدادات المدرسة والرمز</h3>
         <button class="modal-close-x" id="closeSchoolSettingsModal" type="button" aria-label="إغلاق" onclick="closeModal('schoolSettingsModal')">✕</button>
       </div>
-      <label style="font-weight: 800; display: block; margin-bottom: 6px;">تغيير رمز دخول المعلمة:</label>
+      <label style="font-weight: 800; display: block; margin-bottom: 6px;">كلمة المرور تُدار من Supabase:</label>
       <input type="text" id="settingsPinInput" class="field-input" placeholder="اكتبي الرمز الجديد" />
       <label style="font-weight: 800; display: block; margin-bottom: 6px;">اسم مديرة المدرسة في الشهادة والتذييل:</label>
       <input type="text" id="settingsPrincipalInput" class="field-input" />
@@ -1743,99 +1743,10 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     /* قائمة الطلاب الـ 89 المرتبة */
-    const DEFAULT_STUDENTS_89 = [
-      "أسامة حكمي",
-      "إبراهيم مدحلي",
-      "أنس عداوي",
-      "أنس فقيه",
-      "البراء حربي",
-      "البراء مباركي",
-      "إلياس حدادي",
-      "إياد هبه",
-      "إياد مصلح",
-      "بتال مدخلي",
-      "بسام الحريصي",
-      "تركي العسيري",
-      "تركي أحمديني",
-      "تركي رمزي",
-      "ثامر الحربي",
-      "ثامر المالكي",
-      "جواد الشهري",
-      "حسين نخيفي",
-      "حسين ماجد",
-      "خالد أبو دية",
-      "راكان طميحي",
-      "راكان كريري",
-      "رعد عسيري",
-      "رواد جعفري",
-      "رواد نامس",
-      "ريان الحارثي",
-      "زياد النجدي",
-      "زياد سعود",
-      "زيد الفيفي",
-      "سعد الفيفي",
-      "سعود حمود",
-      "سند حكمي",
-      "شادي مدخلي",
-      "شافي حريصي",
-      "طارق عواجي",
-      "عادل فهد",
-      "عادل اللغبي",
-      "عبد الحكيم السيد",
-      "عبد الرحمن حقوي",
-      "عبد الرحمن عواجي",
-      "عبد الإله حبادي",
-      "عبد الرحمن بكرين",
-      "عبد الرحمن وائل",
-      "عبد الرحمن شوك",
-      "عبد العزيز اليامي",
-      "عبد العزيز أبو عمرين",
-      "عبد العزيز فواز",
-      "عبدالله جيلان",
-      "عبد الوهاب سليماني",
-      "عز عسيري",
-      "علي فهد",
-      "علي بدر",
-      "علي عيسى",
-      "عناد تركي",
-      "عمر بكري",
-      "عيسى وجدي",
-      "غسان كلفوت",
-      "فادي زيلعي",
-      "فراس زعكان",
-      "فراس حمدي",
-      "فهد موهوب",
-      "فيصل حكمي",
-      "فيصل المالكي",
-      "قصي عبده",
-      "قصي النش",
-      "كرم ناصر",
-      "محمد محاصي",
-      "محمد ثامر",
-      "محمد حسن",
-      "محمد سلطان",
-      "محمد طارق",
-      "محمد عادل",
-      "محمد فهد",
-      "محمد اليامي",
-      "محمد عماد",
-      "محمد عسيري",
-      "مدني بشكور",
-      "مشعل العماري",
-      "معاذ عواجي",
-      "منصور حمدي",
-      "موسى شبيلي",
-      "نايف محمد",
-      "ياسر موسى",
-      "يامن بركات",
-      "عبد الرحمن فقيهي",
-      "عبد المجيد الخامري",
-      "علي ماجد",
-      "عثمان أيوب",
-      "علان بخيت"
-    ];
+    const DEFAULT_STUDENTS_89 = Array.from({length:89}, (_,i)=>`الطالب ${i+1}`);
 
     /* بطاقات الأوسمة الأربعة: عنوان عريض وتحته وصف رفيع */
     const BADGES_CATALOG = [
@@ -1892,7 +1803,7 @@
 
     const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
     const MAX_RECORD_SECONDS = 90; // دقيقة ونصف (01:30)
-    const STORAGE_KEY = "hikaya_bisawti_89_fixed_v6";
+    const STORAGE_KEY = "hikaya_bisawti_cloud_v1";
 
     function playCelebrationTone() {
       try {
@@ -1990,12 +1901,35 @@
       };
     }
 
+    const sb = window.supabase?.createClient('https://tlftmerarnkezowgxwku.supabase.co','sb_publishable_Oq-c0d02WmrWlURqbNNnrQ_YQ3d25X0');
+    const teacherId = 'f6797e3e-360a-47c6-94de-12416389d347';
     let appState = loadAppState();
+    let cloudBusy = false;
+    async function loadCloudRecordings() {
+      const {data: roots,error} = await sb.storage.from('recordings').list('',{limit:1000});
+      if(error) throw error;
+      const found = [];
+      for(const root of roots.filter(x=>!x.id && /^[a-f0-9-]{36}$/i.test(x.name))) {
+        const {data, error} = await sb.storage.from('recordings').list(root.name,{limit:1000});
+        if(error) throw error;
+        for(const f of data) {
+          const m = /^(\d+)-(\d+)-(story_\d+)-[a-f0-9-]+\.(webm|mp4|ogg|wav)$/i.exec(f.name);
+          if(!m || +m[1]<1 || +m[1]>89) continue;
+          const path = root.name+'/'+f.name;
+          const {data: signed,error: signError} = await sb.storage.from('recordings').createSignedUrl(path,3600);
+          if(signError) throw signError;
+          found.push({num:+m[1],stage:m[2],storyTitle:appState.stories.find(x=>x.id===m[3])?.title || m[3],audioBase64:signed.signedUrl,submittedAt:f.created_at});
+        }
+      }
+      found.sort((a,b)=>String(a.submittedAt).localeCompare(String(b.submittedAt)));
+      for(const r of found) getStudentData(r.num).recordingsByStage[r.stage]=r;
+    }
+
     let isTeacherLoggedIn = false;
 
     function saveAppState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState, (k,v)=>k === "audioBase64" ? undefined : v));
       } catch (e) {}
     }
 
@@ -2459,7 +2393,7 @@
           </div>
           <div class="reader-panel">
             <div style="font-weight: 900; color: var(--navy-dark); margin-bottom: 6px;">🎧 المقطع الصوتي المسجل: ${existingRec.storyTitle}</div>
-            <audio controls src="${existingRec.audioBase64}"></audio>
+            <!-- التسجيلات خاصة بالمعلمة -->
           </div>
         `;
       } else {
@@ -2690,7 +2624,7 @@
       startCountdown321();
     }
 
-    function submitStageRecording() {
+    async function submitStageRecording() {
       const fb = document.getElementById("studentRecFeedback");
       if (!openedStudentNum || !draftAudioBase64) {
         if (fb) fb.textContent = "يرجى تسجيل المقطع الصوتي أولاً قبل الإرسال.";
@@ -2704,10 +2638,29 @@
         if (found) chosenTitle = found.title;
       }
 
-      const sData = getStudentData(openedStudentNum);
-      sData.recordingsByStage[String(appState.stageNumber)] = {
+      if(cloudBusy) return;
+      cloudBusy=true;
+      const num=openedStudentNum, stage=appState.stageNumber, audio=draftAudioBase64;
+      const button=document.getElementById('submitDraftBtn');
+      if(button) button.disabled=true;
+      try {
+        if(!sb) throw new Error('تعذر تحميل مكتبة الاتصال');
+        if(fb) fb.textContent='جارٍ رفع التسجيل...';
+        let {data:{session}}=await sb.auth.getSession();
+        if(!session){ const {data,error}=await sb.auth.signInAnonymously(); if(error) throw error; session=data.session; }
+        if(!session?.user?.is_anonymous) throw new Error('اخرجي من حساب المعلمة قبل التسجيل');
+        const blob=await (await fetch(audio)).blob();
+        const ext=blob.type.includes('mp4')?'mp4':blob.type.includes('ogg')?'ogg':blob.type.includes('wav')?'wav':'webm';
+        const storyId=appState.stories.find(x=>x.title===chosenTitle)?.id || 'story_1';
+        const path=`${session.user.id}/${num}-${stage}-${storyId}-${crypto.randomUUID()}.${ext}`;
+        const {error}=await sb.storage.from('recordings').upload(path,blob,{contentType:blob.type,upsert:false});
+        if(error) throw error;
+      } catch(e){ if(fb) fb.textContent='لم يتم الإرسال: '+e.message; return; }
+      finally {cloudBusy=false;if(button)button.disabled=false;}
+      const sData = getStudentData(num);
+      sData.recordingsByStage[String(stage)] = {
         storyTitle: chosenTitle,
-        audioBase64: draftAudioBase64,
+        audioBase64: audio,
         durationSec: recSeconds,
         submittedAt: new Date().toISOString()
       };
@@ -2716,7 +2669,7 @@
       playCelebrationTone();
       triggerConfetti();
       refreshAllViews();
-      openStudentModal(openedStudentNum);
+      if(openedStudentNum===num) openStudentModal(num);
     }
 
     /* التنقل بين واجهة الطلاب ولوحة المعلمة */
@@ -2773,21 +2726,21 @@
       if (!isTeacherLoggedIn) setActiveHeaderMode("students");
     }
 
-    function verifyTeacherPin() {
-      const entered = document.getElementById("teacherPinInput").value.trim();
-      const msgEl = document.getElementById("teacherPinMsg");
-      if (entered === appState.teacherPass) {
-        msgEl.textContent = "";
-        closeModal("teacherPinModal");
-        showTeacherDashboard();
-      } else {
-        msgEl.textContent = "رمز الدخول غير صحيح.";
-      }
+    async function verifyTeacherPin() {
+      const msg=document.getElementById('teacherPinMsg');
+      try {
+        if(!sb) throw new Error('تعذر الاتصال');
+        const {data,error}=await sb.auth.signInWithPassword({email:document.getElementById('teacherEmailInput').value.trim(),password:document.getElementById('teacherPinInput').value});
+        if(error) throw error;
+        if(data.user.id!==teacherId){await sb.auth.signOut();throw new Error('هذا الحساب غير مصرح له');}
+        await loadCloudRecordings();
+        closeModal('teacherPinModal');showTeacherDashboard();
+      } catch(e){msg.textContent=e.message;}
     }
-
-    function logoutTeacherDashboard() {
-      isTeacherLoggedIn = false;
-      setActiveHeaderMode("students");
+    async function logoutTeacherDashboard(){
+      await sb?.auth.signOut();isTeacherLoggedIn=false;
+      for(const st of Object.values(appState.students)) for(const r of Object.values(st.recordingsByStage||{})) delete r.audioBase64;
+      setActiveHeaderMode('students');refreshAllViews();
     }
 
     /* جدول سجل الطلاب والتسجيلات (89 طالباً) في لوحة المعلمة */
@@ -2888,7 +2841,7 @@
       document.getElementById("awardModalBody").innerHTML = `
         <div class="four-badges-grid">${cardsHtml}</div>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px; padding-top:12px; border-top:1px solid #e2e8f0;">
-          ${rec ? `<button class="btn-red" type="button" onclick="clearStageRecFromModal(${num})">🗑️ حذف تسجيل المرحلة الحالية</button>` : `<span></span>`}
+          ${rec ? `<button class="btn-red" type="button" disabled>الحذف السحابي من لوحة Supabase فقط</button>` : `<span></span>`}
           <button class="btn-blue" type="button" onclick="closeModal('awardModal')">تم</button>
         </div>
       `;
@@ -3055,7 +3008,7 @@
 
     /* إعدادات المدرسة والرمز */
     function openSchoolSettingsModal() {
-      document.getElementById("settingsPinInput").value = appState.teacherPass;
+      document.getElementById("settingsPinInput").disabled = true;
       document.getElementById("settingsPrincipalInput").value = appState.principalName;
       document.getElementById("settingsFeedback").textContent = "";
       openModal("schoolSettingsModal");
