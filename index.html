@@ -1522,8 +1522,6 @@
           <input type="text" id="studentSearchInput" class="search-input" placeholder="🔍 ابحث باسم الطالب أو رقمه (1 - 89)..." oninput="handleStudentSearchInput(this.value)" />
           <div class="filter-pills">
             <button class="pill-btn active" data-filter="all" type="button" onclick="setStatusFilter('all', this)">الكل (89)</button>
-            <button class="pill-btn" data-filter="recorded" type="button" onclick="setStatusFilter('recorded', this)">تم التسجيل</button>
-            <button class="pill-btn" data-filter="pending" type="button" onclick="setStatusFilter('pending', this)">بانتظار التسجيل</button>
             <button class="pill-btn" data-filter="awarded" type="button" onclick="setStatusFilter('awarded', this)">الحاصلون على أوسمة</button>
           </div>
         </div>
@@ -1563,6 +1561,12 @@
           <input type="text" id="rosterQuickSearch" class="table-quick-search" placeholder="بحث سريع في الجدول" oninput="handleRosterQuickSearch(this.value)" />
         </div>
 
+        <div class="filter-pills" id="teacherStatusFilters" style="margin-bottom:12px;">
+          <button class="pill-btn active" type="button" onclick="setTeacherStatusFilter('all',this)">الكل (89)</button>
+          <button class="pill-btn" type="button" onclick="setTeacherStatusFilter('recorded',this)">تم التسجيل</button>
+          <button class="pill-btn" type="button" onclick="setTeacherStatusFilter('pending',this)">بانتظار التسجيل</button>
+          <button class="pill-btn" type="button" onclick="setTeacherStatusFilter('awarded',this)">الحاصلون على أوسمة</button>
+        </div>
         <div class="roster-table-wrap">
           <table class="roster-table">
             <thead>
@@ -1991,6 +1995,8 @@
     function renderCloudLibrary(){
       const el=document.getElementById('cloudLibrary'); if(!el)return;
       const teacher=document.getElementById('teacherDashboardSection').classList.contains('visible') && isTeacherLoggedIn;
+      el.hidden=!teacher;
+      if(!teacher){el.innerHTML='';return;}
       el.innerHTML='<h3>🎧 مكتبة التسجيلات '+(teacher?'— إدارة الاعتماد':'المعتمدة')+'</h3><button class="btn-blue" onclick="refreshCloudLibrary()">تحديث التسجيلات</button>'+cloudArchive.filter(r=>teacher||r.approved).map(r=>`<div style="padding:10px;border-bottom:1px solid #ddd">${esc(appState.studentsNames[r.num-1])} — المرحلة ${esc(r.stage)} — ${esc(r.storyTitle)} ${audioButton(r)} ${teacher?`<button class="btn-green" onclick="toggleApproval('${esc(r.path)}',${r.approved})">${r.approved?'إلغاء النشر':'اعتماد ونشر'}</button> ${deleteAudioButton(r)}`:''}</div>`).join('');
     }
     async function refreshCloudLibrary(){try{await loadShared(isTeacherLoggedIn);await loadCloudRecordings(isTeacherLoggedIn);refreshAllViews();renderCloudLibrary();}catch(e){alert('تعذر تحديث التسجيلات: '+e.message);}}
@@ -2369,6 +2375,7 @@
 
     /* نافذة الطالب والتسجيل الصوتي النقي (حتى 01:30 + استماع وإعادة تسجيل قبل الإرسال + إعجاب 👍 فقط + إخفاء النص السابق بعد الإرسال + الشهادة بعد تقييم المعلمة) */
     let openedStudentNum = null;
+    let openedStoryContext = null;
     let recorderObj = null;
     let recordedChunks = [];
     let draftAudioBase64 = null;
@@ -2429,6 +2436,7 @@
       const stageBadges = getCurrentStageBadges(num);
       const evaluated = hasTeacherEvaluatedCurrentRecording(num);
       const activeStory = getActiveMandatoryStory();
+      openedStoryContext = {stage:appState.stageNumber,id:activeStory.id,text:activeStory.text};
 
       document.getElementById("studentModalHeading").textContent = `${studentName} — (رقم ${num})`;
 
@@ -2472,10 +2480,7 @@
                 <button class="pill-btn" type="button" onclick="stepReaderFont(-0.14)">تصغير الخط -</button>
               </div>
             </div>
-            <select id="studentStoryChoice" class="field-select" onchange="updateStudentPassage()">
-              <option value="mandatory">القصة الإلزامية: ${esc(activeStory.title)}</option>
-              ${appState.stories.map(st => `<option value="${st.id}">${esc(st.title)}</option>`).join("")}
-            </select>
+            <div class="field-select" style="background:#eff6ff; border-color:#bfdbfe;">📌 القصة الإلزامية: ${esc(activeStory.title)}</div>
             <div class="reader-passage" id="studentModalPassage" style="font-size: ${currentReaderFontSize}rem;">${buildTouchSentencesHtml(activeStory.text)}</div>
           </div>
 
@@ -2520,18 +2525,6 @@
       `;
 
       openModal("studentModal");
-    }
-
-    function updateStudentPassage() {
-      const sel = document.getElementById("studentStoryChoice");
-      const passage = document.getElementById("studentModalPassage");
-      if (!sel || !passage) return;
-      if (sel.value === "mandatory") {
-        passage.innerHTML = buildTouchSentencesHtml(getActiveMandatoryStory().text);
-      } else {
-        const found = appState.stories.find(s => s.id === sel.value);
-        if (found) passage.innerHTML = buildTouchSentencesHtml(found.text);
-      }
     }
 
     function startCountdown321() {
@@ -2699,16 +2692,10 @@
         return;
       }
 
-      const sel = document.getElementById("studentStoryChoice");
-      let chosenTitle = getActiveMandatoryStory().title;
-      if (sel && sel.value !== "mandatory") {
-        const found = appState.stories.find(s => s.id === sel.value);
-        if (found) chosenTitle = found.title;
-      }
-
       if(cloudBusy) return;
       cloudBusy=true;
-      const num=openedStudentNum, stage=appState.stageNumber, audio=draftAudioBase64;
+      const num=openedStudentNum, context=openedStoryContext, audio=draftAudioBase64;
+      const stage=context.stage;
       const button=document.getElementById('submitDraftBtn');
       if(button) button.disabled=true;
       try {
@@ -2720,11 +2707,15 @@
         let check=await sb.rpc('hikaya_student_verified');
         if(check.error) throw check.error;
         if(!check.data){const code=prompt('أدخل رمز الطلاب المكون من 8 أرقام'); if(code===null) throw new Error('تم إلغاء الإرسال'); const result=await sb.rpc('hikaya_verify_code',{p_code:code.trim()}); if(result.error) throw result.error; if(!result.data) throw new Error('الرمز غير صحيح أو تم تجاوز عدد المحاولات');}
+        await loadShared(false);
+        if(!sharedReady) throw new Error("تعذر التحقق من القصة الإلزامية");
+        checkAutoThreeDayCycle();
+        if(stage!==appState.stageNumber || context.id!==getActiveMandatoryStory().id || context.text!==getActiveMandatoryStory().text) throw new Error("تغيرت القصة الإلزامية؛ أغلق البطاقة وافتحها مجدداً لتسجيل القصة الحالية");
         await loadSubmissionStatus();
         if(submissionKeys.has(submissionKey(num,stage))) throw new Error("سبق إرسال تسجيل لهذه المرحلة");
         const blob=await (await fetch(audio)).blob();
         const ext=blob.type.includes('mp4')?'mp4':blob.type.includes('ogg')?'ogg':blob.type.includes('wav')?'wav':'webm';
-        const storyId=sel && sel.value!=="mandatory" ? sel.value : getActiveMandatoryStory().id;
+        const storyId=context.id;
         const lockKey=`hikaya_upload_lock:${session.user.id}:${num}:${stage}`;
         let path=localStorage.getItem(lockKey);
         if(!path){path=`${session.user.id}/${num}-${stage}-${storyId}-${crypto.randomUUID()}.${ext}`;localStorage.setItem(lockKey,path);}
@@ -2824,6 +2815,12 @@
 
     /* جدول سجل الطلاب والتسجيلات (89 طالباً) في لوحة المعلمة */
     let rosterSearchTerm = "";
+    let teacherStatusFilter = "all";
+    function setTeacherStatusFilter(key,btn){
+      teacherStatusFilter=key;
+      document.querySelectorAll('#teacherStatusFilters button').forEach(b=>b.classList.toggle('active',b===btn));
+      renderTeacherRosterTable();
+    }
 
     function handleRosterQuickSearch(val) {
       rosterSearchTerm = val;
@@ -2848,6 +2845,10 @@
       const rows = appState.studentsNames
         .map((name, idx) => ({ name, num: idx + 1 }))
         .filter(({ name, num }) => {
+          const hasRec=submitted(num)||Boolean(getCurrentStageRecording(num));
+          if(teacherStatusFilter==='recorded'&&!hasRec)return false;
+          if(teacherStatusFilter==='pending'&&hasRec)return false;
+          if(teacherStatusFilter==='awarded'&&!getCurrentStageBadges(num).length)return false;
           if (!q) return true;
           return name.toLowerCase().includes(q) || String(num) === q;
         })
@@ -3185,7 +3186,7 @@
     setInterval(syncPublic,30000);
     /* التهيئة والتشغيل الفوري */
     refreshAllViews();
-    const library=document.createElement('section'); library.id='cloudLibrary'; library.style.cssText='max-width:1100px;margin:20px auto;padding:18px;background:white;color:#17335b;border-radius:16px;direction:rtl';
+    const library=document.createElement('section'); library.id='cloudLibrary'; library.hidden=true; library.style.cssText='max-width:1100px;margin:20px auto;padding:18px;background:white;color:#17335b;border-radius:16px;direction:rtl';
     document.body.appendChild(library);
     (async()=>{try{const {data:{session}}=await sb.auth.getSession();isTeacherLoggedIn=session?.user?.id===teacherId;await loadShared(isTeacherLoggedIn);await loadCloudRecordings(isTeacherLoggedIn);refreshAllViews();renderCloudLibrary();}catch(e){library.textContent='تعذر تحميل المكتبة: '+e.message;}})();
     setInterval(updateCountdownClock, 1000);
