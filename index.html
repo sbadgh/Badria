@@ -975,6 +975,19 @@
       gap: 4px;
     }
 
+    .tile-actions { gap: 6px; }
+    .tile-actions .tile-main-btn {
+      flex: 1 1 0; min-width: 0; min-height: 44px;
+      padding: 6px 4px; font-size: 0.76rem; line-height: 1.35;
+      white-space: normal; overflow-wrap: anywhere;
+    }
+    .tile-actions .tile-quiz-btn {
+      background: linear-gradient(135deg, #2259bf, #087da9);
+    }
+    .tile-actions .like-only-btn {
+      flex: 0 0 auto; min-height: 44px; padding: 6px 8px;
+    }
+
     .like-only-btn.liked {
       background: #dbeafe;
       border-color: var(--bright-blue);
@@ -2345,11 +2358,11 @@
               <div class="tile-badges">${badgesChips}</div>${medalProgress(sData.approvedCount || 0)}
             </div>
 
-            ${quizEnabled ? `<button class="btn-blue" style="width:100%;margin:8px 0" onclick="quizOpen(${num})">📖 أقرأ وأفهم</button>` : ""}
             <div class="tile-actions">
               <button class="tile-main-btn" type="button" onclick="openStudentModal(${num})" ${!rec && (submitted(num)||!submissionReady) ? "disabled" : ""}>
                 ${rec ? "🎧 الاستماع" : submitted(num) ? "⏳ بانتظار الاعتماد" : !submissionReady ? "جارٍ التحقق" : "🎙️ تسجيل"}
               </button>
+              ${quizEnabled ? `<button class="tile-main-btn tile-quiz-btn" type="button" onclick="quizOpen(${num})">📖 أقرأ وأفهم</button>` : ""}
               <button id="tileLikeBtn_${num}" class="like-only-btn ${sData.liked ? "liked" : ""}" type="button" onclick="toggleStudentLike(${num})">
                 👍 <span>${sData.likes || 0}</span>
               </button>
