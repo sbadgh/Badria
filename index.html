@@ -1551,6 +1551,7 @@
         </div>
 
         <div>
+          <button class="admin-action-teal" type="button" onclick="quizAdmin()">📖 إدارة فهم المقروء والنتائج</button>
           <button class="admin-logout-btn" id="dashLogoutBtn" type="button" onclick="logoutTeacherDashboard()">خروج 🔒</button>
         </div>
       </div>
@@ -1737,6 +1738,10 @@
     </div>
   </div>
 
+  <style>
+  #quizDialog{direction:rtl;width:min(94vw,850px);max-height:88vh;overflow:auto;border:0;border-radius:20px;padding:20px;color:#17335b;background:#fff;font-family:inherit}#quizDialog::backdrop{background:#17263b99}.quiz-option{display:block;padding:12px;margin:8px 0;border:1px solid #b9d6e8;border-radius:12px;background:#f2f9ff;cursor:pointer}.quiz-option:has(input:checked){background:#d2f4df;border-color:#23864c}.quiz-table{border-collapse:collapse;width:100%}.quiz-table td,.quiz-table th{padding:8px;border-bottom:1px solid #ddd;text-align:right}#quizDialog button{margin:4px;padding:8px;cursor:pointer}#quizDialog input,#quizDialog select{font-size:16px;max-width:100%}
+  </style>
+  <dialog id="quizDialog" oncancel="event.preventDefault();quizClose()"><button type="button" onclick="quizClose()" aria-label="إغلاق">✕</button><div class="quiz-content"></div></dialog>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://js.hcaptcha.com/1/api.js?render=explicit&hl=ar" async defer></script>
   <script>
@@ -1992,13 +1997,7 @@
       if(error){alert(error.message);return;}
       await loadShared(true);await loadCloudRecordings(true);refreshAllViews();renderCloudLibrary();
     }
-    function renderCloudLibrary(){
-      const el=document.getElementById('cloudLibrary'); if(!el)return;
-      const teacher=document.getElementById('teacherDashboardSection').classList.contains('visible') && isTeacherLoggedIn;
-      el.hidden=!teacher;
-      if(!teacher){el.innerHTML='';return;}
-      el.innerHTML='<h3>🎧 مكتبة التسجيلات '+(teacher?'— إدارة الاعتماد':'المعتمدة')+'</h3><button class="btn-blue" onclick="refreshCloudLibrary()">تحديث التسجيلات</button>'+cloudArchive.filter(r=>teacher||r.approved).map(r=>`<div style="padding:10px;border-bottom:1px solid #ddd">${esc(appState.studentsNames[r.num-1])} — المرحلة ${esc(r.stage)} — ${esc(r.storyTitle)} ${audioButton(r)} ${teacher?`<button class="btn-green" onclick="toggleApproval('${esc(r.path)}',${r.approved})">${r.approved?'إلغاء النشر':'اعتماد ونشر'}</button> ${deleteAudioButton(r)}`:''}</div>`).join('');
-    }
+    function renderCloudLibrary(){}
     async function refreshCloudLibrary(){try{await loadShared(isTeacherLoggedIn);await loadCloudRecordings(isTeacherLoggedIn);refreshAllViews();renderCloudLibrary();}catch(e){alert('تعذر تحديث التسجيلات: '+e.message);}}
     let isTeacherLoggedIn = false;
 
@@ -2346,6 +2345,7 @@
               <div class="tile-badges">${badgesChips}</div>${medalProgress(sData.approvedCount || 0)}
             </div>
 
+            ${quizEnabled ? `<button class="btn-blue" style="width:100%;margin:8px 0" onclick="quizOpen(${num})">📖 أقرأ وأفهم</button>` : ""}
             <div class="tile-actions">
               <button class="tile-main-btn" type="button" onclick="openStudentModal(${num})" ${!rec && (submitted(num)||!submissionReady) ? "disabled" : ""}>
                 ${rec ? "🎧 الاستماع" : submitted(num) ? "⏳ بانتظار الاعتماد" : !submissionReady ? "جارٍ التحقق" : "🎙️ تسجيل"}
@@ -3184,11 +3184,40 @@
     }
     async function syncPublic(){if(syncBusy||cloudBusy||isTeacherLoggedIn||document.querySelector('.modal.open')||openedStudentNum!==null)return;syncBusy=true;try{await loadShared();await loadCloudRecordings(false);refreshAllViews();renderCloudLibrary();}catch(e){console.warn(e);}finally{syncBusy=false;}}
     setInterval(syncPublic,30000);
+    /* فهم المقروء */
+    let quizEnabled=false, quizMode='individual', quizNum=0, quizIndex=0, quizAnswers=[], quizBusy=false;
+    const quizQuestions=[
+      ['أين حدثت القصة؟','المدرسة','الغابة','القرية','عند البحر','المعلومات الصريحة'],
+      ['في أي شيء تحدى الأرنب السلحفاة؟','السباحة','القفز','التسلق','سباق الجري','المعلومات الصريحة'],
+      ['ما معنى المثابرة؟','الاستمرار وعدم اليأس','الكسل','الخوف','التردد','المفردات'],
+      ['ما ضد سريع؟','قوي','صغير','بطيء','كبير','المفردات'],
+      ['ماذا فعل الأرنب بعد أن قفز بسرعة؟','عاد إلى بيته','نام تحت شجرة','شرب الماء','وصل إلى النهاية','تسلسل الأحداث'],
+      ['لماذا فازت السلحفاة؟','لأنها أسرع','لأنها نامت','لأنها اختصرت الطريق','لأنها واصلت سيرها دون توقف','السبب والنتيجة'],
+      ['ما صفة السلحفاة؟','الصبر','الغرور','الكسل','الخوف','الاستنتاج'],
+      ['ما الفكرة الرئيسة للقصة؟','جمال الغابة','أهمية النوم','المثابرة طريق النجاح','أنواع الحيوانات','الفكرة الرئيسة'],
+      ['ما رأيك في تصرف الأرنب عندما نام؟','صحيح لأنه سريع','خاطئ لأنه لم يكمل السباق','صحيح لأنه فاز','مفيد للسباق','إبداء الرأي'],
+      ['ماذا تعلمت من القصة؟','أتوقف عن العمل','أغتر بقدراتي','أستسلم للصعوبات','أثابر حتى أحقق هدفي','القيم']
+    ];
+    async function quizRpc(name,args={}){const {data,error}=await sb.rpc(name,args);if(error)throw error;return data;}
+    async function quizStatus(){try{const r=(await quizRpc('hikaya_quiz_status'))[0];const changed=quizEnabled!==r.enabled;quizEnabled=r.enabled;quizMode=r.access_mode;if(changed)renderStudentsGrid();}catch(e){quizEnabled=false;renderStudentsGrid();}}
+    function quizDialog(){return document.getElementById('quizDialog');}
+    function quizShow(html){const d=quizDialog();d.querySelector('.quiz-content').innerHTML=html;if(!d.open)d.showModal();}
+    function quizMessage(t){document.getElementById('quizMessage').textContent=t;}
+    function quizClose(){if(quizBusy)return;quizDialog().close();quizDialog().querySelector('.quiz-content').innerHTML='';}
+    async function quizOpen(n){if(quizBusy)return;await quizStatus();if(!quizEnabled){alert('الاختبار مغلق');return;}quizNum=n;quizIndex=0;quizAnswers=[];quizShow(`<h2>📖 أقرأ وأفهم</h2><p>${esc(appState.studentsNames[n-1])}</p><p>عشرة أسئلة — محاولة واحدة — دون عداد تنازلي</p>${quizMode==='none'?'':`<label>أدخل ${quizMode==='shared'?'الرمز الموحد':'رمزك الفردي'}<input id="quizPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="display:block;width:100%;padding:12px"></label>`}<div id="quizCaptcha"></div><p id="quizMessage" role="status"></p><button class="btn-green" onclick="quizStart()">ابدأ الاختبار</button>`);}
+    async function quizStart(){if(quizBusy)return;quizBusy=true;try{let {data:{session}}=await sb.auth.getSession();if(!session){const token=captchaToken('quizCaptcha');try{const r=await sb.auth.signInAnonymously({options:{captchaToken:token}});if(r.error)throw r.error;session=r.data.session;}finally{resetCaptcha('quizCaptcha');}}if(!session?.user?.is_anonymous)throw Error('اخرجي من حساب المعلمة قبل الاختبار');const pin=document.getElementById('quizPin')?.value||null;if(!await quizRpc('hikaya_quiz_start',{p_student:quizNum,p_pin:pin}))throw Error('تعذر البدء: تحقق من الرمز أو حالة الاختبار أو وجود محاولة سابقة');quizRender();}catch(e){quizMessage(e.message);}finally{quizBusy=false;}}
+    function quizRender(){const q=quizQuestions[quizIndex];quizShow(`<h2>🐇 أقرأ وأفهم 🐢</h2><details open><summary>نص القصة</summary><h3>${esc(DEFAULT_STORIES[0].title)}</h3><p style="line-height:2;font-size:1.15rem">${esc(DEFAULT_STORIES[0].text)}</p></details><p>السؤال ${quizIndex+1} من 10</p><progress max="10" value="${quizAnswers.filter(Boolean).length}" style="width:100%"></progress><h3>${esc(q[0])}</h3>${q.slice(1,5).map((v,i)=>`<label class="quiz-option"><input type="radio" name="quizAnswer" value="${i+1}" ${quizAnswers[quizIndex]===i+1?'checked':''} onchange="quizAnswers[quizIndex]=${i+1}"> ${esc(v)}</label>`).join('')}<p id="quizMessage" role="status"></p><button class="btn-blue" onclick="quizBack()" ${quizIndex===0?'disabled':''}>السابق</button> <button class="btn-green" onclick="quizNext()">${quizIndex===9?'تسليم الإجابات':'التالي'}</button>`);}
+    function quizBack(){if(!quizBusy&&quizIndex>0){quizIndex--;quizRender();}}
+    async function quizNext(){if(quizBusy)return;if(!quizAnswers[quizIndex]){quizMessage('اختر إجابة أولاً');return;}if(quizIndex<9){quizIndex++;quizRender();return;}if(!confirm('هل أنت مستعد لتسليم إجاباتك؟'))return;quizBusy=true;try{const score=await quizRpc('hikaya_quiz_submit',{p_student:quizNum,p_answers:quizAnswers});if(score<0)throw Error('تعذر التسليم: الاختبار مغلق أو انتهت الجلسة أو توجد محاولة سابقة');quizShow(`<h2>🌟 أحسنت!</h2><p>تم حفظ إجاباتك.</p><h2>${score} / 10</h2><button class="btn-blue" onclick="quizClose()">إغلاق</button>`);}catch(e){quizMessage(e.message);}finally{quizBusy=false;}}
+    async function quizAdmin(){if(quizBusy)return;quizBusy=true;try{const {data:{session}}=await sb.auth.getSession();if(session?.user?.id!==teacherId)throw Error('غير مصرح');await quizStatus();const results=await quizRpc('hikaya_quiz_teacher_results');quizShow(`<h2>📊 نتائج فهم المقروء</h2><p>عدد المشاركين: ${results.length} / 89 — المتوسط: ${results.length?(results.reduce((a,r)=>a+r.score,0)/results.length).toFixed(1):'—'} / 10</p><p>الحالة: ${quizEnabled?'مفتوح':'مغلق'}</p><button class="btn-green" onclick="quizAdminAction('enabled',${!quizEnabled})">${quizEnabled?'إغلاق':'فتح'} الاختبار</button><p>طريقة الدخول: <select id="quizModeSelect"><option value="individual" ${quizMode==='individual'?'selected':''}>رمز فردي</option><option value="shared" ${quizMode==='shared'?'selected':''}>رمز موحد</option><option value="none" ${quizMode==='none'?'selected':''}>دون رمز</option></select> <button class="btn-blue" onclick="quizAdminAction('mode',document.getElementById('quizModeSelect').value)">حفظ</button></p><p>الرمز الموحد ودون رمز لا يثبتان هوية الطالب.</p><button class="btn-blue" onclick="quizAdminAction('shared')">تغيير الرمز الموحد</button><p><input id="quizSearch" placeholder="بحث بالاسم أو الرقم" oninput="quizFilter(this.value)"></p><div style="overflow:auto"><table class="quiz-table"><thead><tr><th>الطالب</th><th>الدرجة</th><th>المدة</th><th>الإدارة</th></tr></thead><tbody>${appState.studentsNames.map((name,i)=>{const n=i+1,r=results.find(x=>x.student_number===n&&x.quiz_id==='story_1');return `<tr data-search="${esc(n+' '+name)}"><td>${n} — ${esc(name)}</td><td>${r?r.score+'/10':'لم يختبر'}</td><td>${r?Math.floor(r.duration_seconds/60)+' د '+r.duration_seconds%60+' ث':'—'}</td><td>${r?`<button onclick="quizAdminAction('reset',${n})">إعادة الاختبار</button>`:''} <button onclick="quizAdminAction('pin',${n})">تغيير الرمز</button></td></tr>`}).join('')}</tbody></table></div>`);}catch(e){alert(e.message);}finally{quizBusy=false;}}
+    function quizFilter(v){quizDialog().querySelectorAll('tr[data-search]').forEach(r=>r.hidden=!r.dataset.search.includes(v.trim()));}
+    async function quizAdminAction(action,v){if(quizBusy)return;quizBusy=true;let ok=false;try{let r;if(action==='enabled')r=await quizRpc('hikaya_quiz_set_enabled',{p_enabled:v});if(action==='mode'){if(!confirm('تغيير طريقة الدخول يغلق الاختبار ويلغي الجلسات الحالية. متابعة؟'))return;r=await quizRpc('hikaya_quiz_set_access',{p_mode:v});}if(action==='reset'){if(!confirm('ستحذف نتيجة الطالب السابقة. متابعة؟'))return;r=await quizRpc('hikaya_quiz_reset_attempt',{p_student:v});}if(action==='pin'||action==='shared'){const p=prompt('أدخل رمزاً جديداً من أربعة أرقام');if(p===null)return;if(!/^[0-9]{4}$/.test(p))throw Error('الرمز يجب أن يتكون من أربعة أرقام');r=action==='pin'?await quizRpc('hikaya_quiz_reset_pin',{p_student:v,p_pin:p}):await quizRpc('hikaya_quiz_set_shared_pin',{p_pin:p});}if(!r)throw Error('لم يتم الحفظ');ok=true;}catch(e){alert(e.message);}finally{quizBusy=false;}if(ok)await quizAdmin();}
     /* التهيئة والتشغيل الفوري */
     refreshAllViews();
+    quizStatus();setInterval(quizStatus,30000);
     const library=document.createElement('section'); library.id='cloudLibrary'; library.hidden=true; library.style.cssText='max-width:1100px;margin:20px auto;padding:18px;background:white;color:#17335b;border-radius:16px;direction:rtl';
     document.body.appendChild(library);
-    (async()=>{try{const {data:{session}}=await sb.auth.getSession();isTeacherLoggedIn=session?.user?.id===teacherId;await loadShared(isTeacherLoggedIn);await loadCloudRecordings(isTeacherLoggedIn);refreshAllViews();renderCloudLibrary();}catch(e){library.textContent='تعذر تحميل المكتبة: '+e.message;}})();
+    (async()=>{try{const {data:{session}}=await sb.auth.getSession();isTeacherLoggedIn=session?.user?.id===teacherId;await loadShared(isTeacherLoggedIn);await loadCloudRecordings(isTeacherLoggedIn);refreshAllViews();renderCloudLibrary();}catch(e){console.warn('تعذر تحميل التسجيلات',e);}})();
     setInterval(updateCountdownClock, 1000);
   </script>
 </body>
