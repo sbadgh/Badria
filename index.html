@@ -1578,6 +1578,7 @@
         <div class="filter-pills" id="teacherStatusFilters" style="margin-bottom:12px;">
           <button class="pill-btn active" type="button" onclick="setTeacherStatusFilter('all',this)">الكل (89)</button>
           <button class="pill-btn" type="button" onclick="setTeacherStatusFilter('recorded',this)">تم التسجيل</button>
+          <button class="pill-btn" id="teacherAwaitingApproval" type="button" onclick="setTeacherStatusFilter('awaitingApproval',this)" style="border:1px solid #d49a31;">⏳ بانتظار الاعتماد (0)</button>
           <button class="pill-btn" type="button" onclick="setTeacherStatusFilter('pending',this)">بانتظار التسجيل</button>
           <button class="pill-btn" type="button" onclick="setTeacherStatusFilter('awarded',this)">الحاصلون على أوسمة</button>
         </div>
@@ -2854,12 +2855,16 @@
       const tbody = document.getElementById("rosterTableBody");
       if (!tbody) return;
       const q = rosterSearchTerm.trim().toLowerCase();
+      const awaitingApproval = new Set(cloudArchive.filter(r => String(r.stage) === String(appState.stageNumber) && !r.approved).map(r => r.num));
+      const approvalButton = document.getElementById('teacherAwaitingApproval');
+      if (approvalButton) approvalButton.textContent = `⏳ بانتظار الاعتماد (${awaitingApproval.size})`;
 
       const rows = appState.studentsNames
         .map((name, idx) => ({ name, num: idx + 1 }))
         .filter(({ name, num }) => {
           const hasRec=submitted(num)||Boolean(getCurrentStageRecording(num));
           if(teacherStatusFilter==='recorded'&&!hasRec)return false;
+          if(teacherStatusFilter==='awaitingApproval'&&!awaitingApproval.has(num))return false;
           if(teacherStatusFilter==='pending'&&hasRec)return false;
           if(teacherStatusFilter==='awarded'&&!getCurrentStageBadges(num).length)return false;
           if (!q) return true;
