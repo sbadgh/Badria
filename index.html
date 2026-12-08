@@ -1472,6 +1472,10 @@
         </button>
       </section>
 
+      <section class="honor-card" style="padding:16px;text-align:center">
+        <button type="button" class="open-interactive-reader-btn" onclick="openStageArchive()">🏆 أرشيف إنجازات المراحل</button>
+        <p style="margin:8px 0">شواهد القراءة وفهم المقروء والأوسمة في المراحل السابقة</p>
+      </section>
       <!-- 4. لوحة الشرف وإنجاز أبطال الصف الثالث -->
       <section class="honor-card" id="honorBoardSection">
         <div class="honor-top-bar">
@@ -1756,6 +1760,10 @@
   <style>
   #quizDialog{direction:rtl;width:min(94vw,850px);max-height:88vh;overflow:auto;border:0;border-radius:20px;padding:20px;color:#17335b;background:#fff;font-family:inherit}#quizDialog::backdrop{background:#17263b99}.quiz-option{display:block;padding:12px;margin:8px 0;border:1px solid #b9d6e8;border-radius:12px;background:#f2f9ff;cursor:pointer}.quiz-option:has(input:checked){background:#d2f4df;border-color:#23864c}.quiz-table{border-collapse:collapse;width:100%}.quiz-table td,.quiz-table th{padding:8px;border-bottom:1px solid #ddd;text-align:right}#quizDialog button{margin:4px;padding:8px;cursor:pointer}#quizDialog input,#quizDialog select{font-size:16px;max-width:100%}
   </style>
+  <style>
+  #stageArchive{direction:rtl;width:min(92vw,850px);max-height:85vh;overflow:auto;border:0;border-radius:20px;padding:18px;color:#17335b;background:white;font-family:inherit}#stageArchive::backdrop{background:#17263b99}#stageArchive select{font-size:16px;max-width:100%;padding:10px}#stageArchive audio{max-width:100%}.archive-entry{padding:12px;margin:8px 0;border:1px solid #d5e4ef;border-radius:12px}.archive-meter{width:100%;height:16px;accent-color:#4279db}.archive-meter.green{accent-color:#22a35a}
+  </style>
+  <dialog id="stageArchive"><button type="button" class="btn-blue" onclick="document.getElementById('stageArchive').close()">إغلاق ✕</button><h2>🏆 أرشيف إنجازات المراحل</h2><p>عرض مباشر للشواهد المحفوظة، دون الدرجات الفردية.</p><div id="archiveBody" aria-live="polite"></div></dialog>
   <dialog id="quizDialog" oncancel="event.preventDefault();quizClose()"><button type="button" onclick="quizClose()" aria-label="إغلاق">✕</button><div class="quiz-content"></div></dialog>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://js.hcaptcha.com/1/api.js?render=explicit&hl=ar" async defer></script>
@@ -3240,6 +3248,38 @@
     async function quizEditor(id=getActiveMandatoryStory().id){try{const qs=await quizRpc('hikaya_teacher_quiz_questions',{p_quiz_id:id});quizShow(`<h2>إدارة أسئلة القصص</h2><select id="editorStory" onchange="quizEditor(this.value)">${appState.stories.map(s=>`<option value="${esc(s.id)}" ${s.id===id?'selected':''}>${esc(s.title)}</option>`).join('')}</select><p>عشرة أسئلة، أربعة خيارات لكل سؤال. لا يمكن تعديل اختبار سبق البدء فيه.</p><div id="editorQuestions">${Array.from({length:10},(_,i)=>{const q=qs[i]||{};return `<fieldset style="margin:12px 0"><legend>السؤال ${i+1}</legend><input class="eq" placeholder="السؤال" value="${esc(q.question_text||'')}">${Array.from({length:4},(_,j)=>`<input class="eo" placeholder="الخيار ${j+1}" value="${esc(q.options?.[j]||'')}">`).join('')}<input class="es" placeholder="المهارة" value="${esc(q.skill||'')}"><label>الإجابة الصحيحة <select class="ec">${[1,2,3,4].map(n=>`<option ${n===q.correct_option?'selected':''}>${n}</option>`).join('')}</select></label></fieldset>`;}).join('')}</div><button onclick="quizEditorSave()">حفظ الأسئلة</button> <button onclick="quizEditorToggle(true)">فتح</button> <button onclick="quizEditorToggle(false)">إغلاق</button> <button onclick="quizAdmin()">النتائج</button>`);}catch(e){alert(e.message);}}
     async function quizEditorSave(){try{const p_questions=[...document.querySelectorAll('#editorQuestions fieldset')].map(f=>({question_text:f.querySelector('.eq').value,options:[...f.querySelectorAll('.eo')].map(x=>x.value),skill:f.querySelector('.es').value,correct_option:Number(f.querySelector('.ec').value)}));if(!await quizRpc('hikaya_teacher_save_quiz',{p_quiz_id:document.getElementById('editorStory').value,p_questions}))throw Error('تعذر الحفظ: أغلق الاختبار أو تحقق من المحاولات السابقة');alert('تم الحفظ');}catch(e){alert(e.message);}}
     async function quizEditorToggle(p_enabled){try{if(!await quizRpc('hikaya_teacher_set_quiz_enabled',{p_quiz_id:document.getElementById('editorStory').value,p_enabled}))throw Error('تعذر تغيير الحالة');await quizStatus();alert('تم تحديث الحالة');}catch(e){alert(e.message);}}
+
+    let archiveSnapshot=null, archiveRequest=0;
+    async function openStageArchive(){
+      const d=document.getElementById('stageArchive'), body=document.getElementById('archiveBody');
+      if(!d.open)d.showModal(); body.textContent='جارٍ تحميل شواهد الإنجاز...';
+      try{
+        const [settings,stories,approvals,badges,status]=await Promise.all([rows('hikaya_settings'),rows('hikaya_stories'),rows('hikaya_approved_recordings'),rows('hikaya_badges'),quizRpc('hikaya_submission_status')]);
+        const current=settings[0]; if(!current)throw Error('لم تتوفر إعدادات المراحل');
+        const stages=new Map(); const add=(n)=>{if(Number.isInteger(n)&&n>0&&n<=Number(current.stage_number)&&!stages.has(n))stages.set(n,{ids:new Set(),records:[],submitted:new Set(),badges:[]});return stages.get(n);};
+        add(Number(current.stage_number)).ids.add(current.active_story_id);
+        for(const a of approvals){const m=/^[a-f0-9-]{36}\/(\d+)-(\d+)-(story_\d+)-[a-f0-9-]+\.(webm|mp4|ogg|wav)$/i.exec(a.object_path);if(!m||+m[1]<1||+m[1]>89)continue;const t=add(+m[2]);if(!t)continue;t.ids.add(m[3]);t.records.push({num:+m[1],path:a.object_path});}
+        for(const r of status){const t=add(Number(r.stage_number));if(t&&r.student_number>=1&&r.student_number<=89)t.submitted.add(Number(r.student_number));}
+        for(const b of badges){const [stage,id]=String(b.badge_name).split(':');const t=add(Number(stage));if(t&&id&&b.student_number>=1&&b.student_number<=89)t.badges.push({num:b.student_number,id});}
+        archiveSnapshot={stages,stories,current};
+        const keys=[...stages.keys()].sort((a,b)=>a-b); const initial=keys.filter(n=>n<Number(current.stage_number)).pop()??keys[0];
+        body.innerHTML=`<label>اختاري المرحلة <select id="archiveStage" onchange="renderStageArchive(Number(this.value))">${keys.map(n=>`<option value="${n}" ${n===initial?'selected':''}>المرحلة ${n}${n===Number(current.stage_number)?' (الحالية)':''}</option>`).join('')}</select></label><div id="archiveDetails"></div>`;
+        await renderStageArchive(initial);
+      }catch(e){body.textContent='تعذر تحميل الأرشيف. أغلقي النافذة وحاولي مجددًا.';console.warn(e);}
+    }
+    async function renderStageArchive(n){
+      const target=document.getElementById('archiveDetails'), token=++archiveRequest, snap=archiveSnapshot, t=snap?.stages.get(n);if(!target||!t)return;
+      target.textContent='جارٍ تحميل إنجاز المرحلة...';
+      const ids=[...t.ids], title=ids.map(id=>snap.stories.find(s=>s.id===id)?.title||id).join(' / ');
+      let quiz=null;
+      if(ids.length===1){try{const data=await quizRpc('hikaya_quiz_completed',{p_quiz_id:ids[0]});quiz=new Set(data.map(r=>r.student_number)).size;}catch(e){console.warn(e);}}
+      if(token!==archiveRequest||!target.isConnected)return;
+      const approved=new Set(t.records.map(r=>r.num)).size, submitted=t.submitted.size;
+      const meter=(label,count,green=false)=>`<div class="archive-entry"><strong>${label}: ${count} من 89 (${Math.round(count/89*100)}%)</strong><progress class="archive-meter ${green?'green':''}" max="89" value="${count}"></progress></div>`;
+      const badgeGroups=new Map();for(const b of t.badges){if(!badgeGroups.has(b.num))badgeGroups.set(b.num,new Set());badgeGroups.get(b.num).add(BADGES_CATALOG.find(x=>x.id===b.id)?.title||b.id);}
+      target.innerHTML=`<h3>المرحلة ${n} — ${esc(title||'عنوان القصة غير متاح')}</h3>${meter('إرسال التسجيلات',submitted)}${meter('التسجيلات المعتمدة',approved)}${quiz===null?'<p>مؤشر فهم المقروء غير متاح لهذه المرحلة.</p>':meter('إكمال فهم المقروء للقصة',quiz,true)}<p style="font-size:.85rem">الأرقام تعكس البيانات الحالية وليست لقطة ثابتة عند انتهاء المرحلة. فهم المقروء محسوب لكل قصة؛ إذا تكررت القصة في مراحل مختلفة فلا يمثل نتيجة مستقلة لكل مرحلة.</p><h3>🎧 التسجيلات المعتمدة</h3>${t.records.length?t.records.sort((a,b)=>a.num-b.num).map(r=>`<div class="archive-entry">الطالب رقم ${r.num} ${audioButton(r)}</div>`).join(''):'<p>لا توجد تسجيلات معتمدة.</p>'}<h3>🏅 أوسمة المرحلة</h3>${badgeGroups.size?[...badgeGroups].sort((a,b)=>a[0]-b[0]).map(([num,bs])=>`<div class="archive-entry">الطالب رقم ${num} — ${[...bs].map(esc).join(' • ')}</div>`).join(''):'<p>لا توجد أوسمة محفوظة لهذه المرحلة.</p>'}`;
+    }
+
     /* التهيئة والتشغيل الفوري */
     refreshAllViews();
     quizStatus();setInterval(quizStatus,30000);
