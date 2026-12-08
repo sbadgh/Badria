@@ -3271,13 +3271,18 @@
       const target=document.getElementById('archiveDetails'), token=++archiveRequest, snap=archiveSnapshot, t=snap?.stages.get(n);if(!target||!t)return;
       target.textContent='جارٍ تحميل إنجاز المرحلة...';
       const ids=[...t.ids], title=ids.map(id=>snap.stories.find(s=>s.id===id)?.title||id).join(' / ');
-      let quiz=null;
-      if(ids.length===1){try{const data=await quizRpc('hikaya_quiz_completed',{p_quiz_id:ids[0]});quiz=new Set(data.map(r=>r.student_number)).size;}catch(e){console.warn(e);}}
+      let quiz=null, completed=null;
+      if(ids.length===1){try{const data=await quizRpc('hikaya_quiz_completed',{p_quiz_id:ids[0]});completed=new Set(data.map(r=>Number(r.student_number)));quiz=completed.size;}catch(e){console.warn(e);}}
       if(token!==archiveRequest||!target.isConnected)return;
       const approved=new Set(t.records.map(r=>r.num)).size, submitted=t.submitted.size;
       const meter=(label,count,green=false)=>`<div class="archive-entry"><strong>${label}: ${count} من 89 (${Math.round(count/89*100)}%)</strong><progress class="archive-meter ${green?'green':''}" max="89" value="${count}"></progress></div>`;
-      const badgeGroups=new Map();for(const b of t.badges){if(!badgeGroups.has(b.num))badgeGroups.set(b.num,new Set());badgeGroups.get(b.num).add(BADGES_CATALOG.find(x=>x.id===b.id)?.title||b.id);}
-      target.innerHTML=`<h3>المرحلة ${n} — ${esc(title||'عنوان القصة غير متاح')}</h3>${meter('إرسال التسجيلات',submitted)}${meter('التسجيلات المعتمدة',approved)}${quiz===null?'<p>مؤشر فهم المقروء غير متاح لهذه المرحلة.</p>':meter('إكمال فهم المقروء للقصة',quiz,true)}<p style="font-size:.85rem">الأرقام تعكس البيانات الحالية وليست لقطة ثابتة عند انتهاء المرحلة. فهم المقروء محسوب لكل قصة؛ إذا تكررت القصة في مراحل مختلفة فلا يمثل نتيجة مستقلة لكل مرحلة.</p><h3>🎧 التسجيلات المعتمدة</h3>${t.records.length?t.records.sort((a,b)=>a.num-b.num).map(r=>`<div class="archive-entry">الطالب رقم ${r.num} ${audioButton(r)}</div>`).join(''):'<p>لا توجد تسجيلات معتمدة.</p>'}<h3>🏅 أوسمة المرحلة</h3>${badgeGroups.size?[...badgeGroups].sort((a,b)=>a[0]-b[0]).map(([num,bs])=>`<div class="archive-entry">الطالب رقم ${num} — ${[...bs].map(esc).join(' • ')}</div>`).join(''):'<p>لا توجد أوسمة محفوظة لهذه المرحلة.</p>'}`;
+      const badgeGroups=new Map();for(const b of t.badges){if(!badgeGroups.has(Number(b.num)))badgeGroups.set(Number(b.num),new Set());badgeGroups.get(Number(b.num)).add(BADGES_CATALOG.find(x=>x.id===b.id)?.title||b.id);}
+      const participants=new Set([...t.records.map(r=>r.num),...badgeGroups.keys(),...(completed||[])]);
+      const cards=[...participants].sort((a,b)=>a-b).map(num=>{
+        const recordings=t.records.filter(r=>r.num===num), awards=[...(badgeGroups.get(num)||[])];
+        return `<div class="archive-entry" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><strong>الطالب رقم ${num}</strong><span>${recordings.length?recordings.map(audioButton).join(' '):'<span style="color:#64748b">لا يوجد تسجيل معتمد</span>'}</span><span style="color:${completed?.has(num)?'#16783b':'#64748b'}">${completed===null?'حالة فهم المقروء غير متاحة':completed.has(num)?'✓ أتم فهم المقروء':'لم يكمل فهم المقروء'}</span><span style="flex-basis:100%;color:#795b15">${awards.length?awards.map(esc).join(' • '):'لا توجد أوسمة'}</span></div>`;
+      }).join('');
+      target.innerHTML=`<h3>المرحلة ${n} — ${esc(title||'عنوان القصة غير متاح')}</h3>${meter('إرسال التسجيلات',submitted)}${meter('التسجيلات المعتمدة',approved)}${quiz===null?'<p>مؤشر فهم المقروء غير متاح لهذه المرحلة.</p>':meter('إكمال فهم المقروء للقصة',quiz,true)}<p style="font-size:.85rem">الأرقام تعكس البيانات الحالية وليست لقطة ثابتة عند انتهاء المرحلة. فهم المقروء محسوب لكل قصة؛ إذا تكررت القصة في مراحل مختلفة فلا يمثل نتيجة مستقلة لكل مرحلة.</p><h3>🏅 إنجازات الطلاب</h3>${cards||'<p>لا توجد إنجازات منشورة لهذه المرحلة.</p>'}`;
     }
 
     /* التهيئة والتشغيل الفوري */
