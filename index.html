@@ -1965,10 +1965,15 @@
       if(teacher){
         const {data:roots,error}=await sb.storage.from('recordings').list('',{limit:1000});
         if(error) throw error;
-        for(const root of roots.filter(x=>!x.id && /^[a-f0-9-]{36}$/i.test(x.name))){
-          const {data,error}=await sb.storage.from('recordings').list(root.name,{limit:1000});
-          if(error) throw error;
-          for(const f of data) {const p=root.name+'/'+f.name;paths.add(p);dates.set(p,f.created_at);}
+        const folders=roots.filter(x=>!x.id && /^[a-f0-9-]{36}$/i.test(x.name));
+        // Fetch independent folders in bounded parallel batches.
+        for(let i=0;i<folders.length;i+=8){
+          const batch=await Promise.all(folders.slice(i,i+8).map(async root=>{
+            const {data,error}=await sb.storage.from('recordings').list(root.name,{limit:1000});
+            if(error) throw error;
+            return {root,data};
+          }));
+          for(const {root,data} of batch) for(const f of data){const p=root.name+'/'+f.name;paths.add(p);dates.set(p,f.created_at);}
         }
       }
       const found=[];
