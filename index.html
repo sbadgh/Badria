@@ -2244,7 +2244,7 @@
       document.getElementById("recordedTotalNum").textContent = recordedCount;
       document.getElementById("badgesTotalNum").textContent = getAllEarnedBadgesCount();
 
-      const medals = ["🥇 ذهبي", "🥈 فضي", "🥉 برونزي"];
+      const medals = ["🥇", "🥈", "🥉"];
       document.getElementById("knightsPodium").innerHTML = topThreeSlots.map((items, i) => `
         <div class="podium-card ${i === 0 ? "first-rank" : ""}">
           <div class="rank-medal">${medals[i]}</div>
@@ -3192,7 +3192,7 @@
 
     let sharedReady=false, likeBusy=false, syncBusy=false;
     function allBadges(n){return [...new Set(Object.values(getStudentData(n).badgesByStage||{}).flat())];}
-    function medalText(n){return n>=10?'🥇 فارس القراءة الذهبي':n>=6?'🥈 فارس القراءة الفضي':n>=3?'🥉 فارس القراءة البرونزي':n>=2?'⭐ قارئ مميز':'🌱 قارئ واعد';}
+    function medalText(n){return n>=10?'🥇 فارس القراءة':n>=6?'🥈 فارس القراءة':n>=3?'🥉 فارس القراءة':n>=2?'⭐ قارئ مميز':'🌱 قارئ واعد';}
     function medalProgress(n){const target=n<3?3:n<6?6:10;return `<div style="padding:8px;font-size:.85rem">${medalText(n)} — ${n} قصة معتمدة<progress style="width:100%" max="${target}" value="${Math.min(n,target)}"></progress>${n>=10?'أحسنت يا فارس الحكاية!':'بقي '+(target-n)+' للحصول على الوسام التالي'}</div>`;}
     async function writeCloud(query){try{const {error}=await query;if(error)throw error;return true;}catch(e){alert('لم يتم الحفظ في قاعدة البيانات: '+e.message);return false;}}
     async function rows(table){let all=[];for(let i=0;;i+=500){const {data,error}=await sb.from(table).select('*').range(i,i+499);if(error)throw error;all.push(...data);if(data.length<500)return all;}}
