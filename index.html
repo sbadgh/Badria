@@ -510,9 +510,9 @@
       font-weight: 900;
       color: var(--text-main);
       min-height: 28px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 100%;
+      text-align: center;
+      overflow-wrap: anywhere;
     }
 
     .podium-empty-slot {
@@ -1508,7 +1508,7 @@
       </section>
 
       <!-- 5. الأيقونات الثلاث مستطيلات صغيرة وبجانب بعضها -->
-      <section class="summary-three-cards" id="threeStatsSection">
+      <section class="summary-three-cards" id="threeStatsSection" style="display:none" hidden>
         <div class="summary-stat-card">
           <div>
             <div class="summary-label">إجمالي الأبطال</div>
@@ -1825,7 +1825,7 @@
     ];
 
     const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
-    const MAX_RECORD_SECONDS = 90; // دقيقة ونصف (01:30)
+    const MAX_RECORD_SECONDS = 120; // دقيقتان (02:00)
     const STORAGE_KEY = "hikaya_bisawti_cloud_v1";
 
     function playCelebrationTone() {
@@ -2249,7 +2249,7 @@
         <div class="podium-card ${i === 0 ? "first-rank" : ""}">
           <div class="rank-medal">${medals[i]}</div>
           ${items.length
-            ? items.map(item => `<div class="podium-name">${esc(item.name)}</div>`).join("")
+            ? `<div class="podium-name">${items.map(item => esc(item.name)).join(" - ")}</div>`
             : `<div class="podium-empty-slot" aria-hidden="true"></div>`
           }
         </div>
@@ -2402,7 +2402,7 @@
       }catch(e){alert('تعذر حفظ الإعجاب: '+e.message);}finally{likeBusy=false;}
     }
 
-    /* نافذة الطالب والتسجيل الصوتي النقي (حتى 01:30 + استماع وإعادة تسجيل قبل الإرسال + إعجاب 👍 فقط + إخفاء النص السابق بعد الإرسال + الشهادة بعد تقييم المعلمة) */
+    /* نافذة الطالب والتسجيل الصوتي النقي (حتى 02:00 + استماع وإعادة تسجيل قبل الإرسال + إعجاب 👍 فقط + إخفاء النص السابق بعد الإرسال + الشهادة بعد تقييم المعلمة) */
     let openedStudentNum = null;
     let openedStoryContext = null;
     let recorderObj = null;
@@ -2514,9 +2514,9 @@
           </div>
 
           <div class="recorder-studio">
-            <div style="font-weight: 900; color: var(--navy-dark);">🎙️ استوديو التسجيل الصوتي (الحد الأقصى: 01:30 دقيقة ونصف)</div>
+            <div style="font-weight: 900; color: var(--navy-dark);">🎙️ استوديو التسجيل الصوتي (الحد الأقصى: 02:00 دقيقتان)</div>
             <div class="count-321" id="count321Display"></div>
-            <div class="rec-clock" id="recClockDisplay">00:00 / 01:30</div>
+            <div class="rec-clock" id="recClockDisplay">00:00 / 02:00</div>
             <div class="mic-meter-bg">
               <div class="mic-meter-bar" id="micMeterBar"></div>
             </div>
@@ -2655,12 +2655,12 @@
         recSeconds = 0;
         document.getElementById("startRecBtn").disabled = true;
         document.getElementById("stopRecBtn").disabled = false;
-        document.getElementById("recClockDisplay").textContent = "00:00 / 01:30";
+        document.getElementById("recClockDisplay").textContent = "00:00 / 02:00";
 
         recClockInterval = setInterval(() => {
           recSeconds += 1;
           const clock = document.getElementById("recClockDisplay");
-          if (clock) clock.textContent = `${formatMinSec(recSeconds)} / 01:30`;
+          if (clock) clock.textContent = `${formatMinSec(recSeconds)} / 02:00`;
           if (recSeconds >= MAX_RECORD_SECONDS) {
             stopMicRecording();
           }
@@ -2710,7 +2710,7 @@
       const player = document.getElementById("draftAudioPlayer");
       if (player) player.src = "";
       document.getElementById("draftPreviewWrap").style.display = "none";
-      document.getElementById("recClockDisplay").textContent = "00:00 / 01:30";
+      document.getElementById("recClockDisplay").textContent = "00:00 / 02:00";
       startCountdown321();
     }
 
