@@ -1580,6 +1580,19 @@
           <input type="text" id="rosterQuickSearch" class="table-quick-search" placeholder="بحث سريع في الجدول" oninput="handleRosterQuickSearch(this.value)" />
         </div>
 
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <label for="teacherRosterStage" style="font-weight:800;color:var(--navy-dark);">🎧 عرض تسجيلات</label>
+          <select id="teacherRosterStage" class="table-quick-search" onchange="setTeacherRosterStage(this.value)" aria-label="مرحلة التسجيلات">
+            <option value="current">المرحلة الحالية</option>
+          </select>
+          <label id="teacherArchiveFilterLabel" for="teacherArchiveFilter" style="display:none;font-weight:800;">حالة التسجيل</label>
+          <select id="teacherArchiveFilter" class="table-quick-search" style="display:none;" onchange="setTeacherArchiveFilter(this.value)" aria-label="حالة التسجيل">
+            <option value="all">جميع التسجيلات</option>
+            <option value="awaitingApproval">بانتظار الاعتماد</option>
+            <option value="approved">المعتمدة</option>
+          </select>
+        </div>
+        <p id="teacherArchiveNotice" role="status" style="display:none;color:#17357a;background:#eff6ff;border-radius:10px;padding:10px;margin-bottom:12px;font-size:.9rem;"></p>
         <div class="filter-pills" id="teacherStatusFilters" style="margin-bottom:12px;">
           <button class="pill-btn active" type="button" onclick="setTeacherStatusFilter('all',this)">الكل (89)</button>
           <button class="pill-btn" type="button" onclick="setTeacherStatusFilter('recorded',this)">تم التسجيل</button>
@@ -2798,6 +2811,8 @@
 
     function showTeacherDashboard() {
       isTeacherLoggedIn = true;
+      teacherRosterStage = "current";
+      teacherArchiveFilter = "all";
       setActiveHeaderMode("teacher");
       renderTeacherRosterTable();
       document.getElementById("teacherDashboardSection").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2838,6 +2853,10 @@
     }
     async function logoutTeacherDashboard(){
       await sb?.auth.signOut();isTeacherLoggedIn=false;
+      teacherRosterStage="current";teacherArchiveFilter="all";
+      const rosterBody=document.getElementById("rosterTableBody");if(rosterBody)rosterBody.innerHTML="";
+      const stageSelect=document.getElementById("teacherRosterStage");if(stageSelect)stageSelect.innerHTML='<option value="current">المرحلة الحالية</option>';
+      const archiveNotice=document.getElementById("teacherArchiveNotice");if(archiveNotice){archiveNotice.textContent="";archiveNotice.style.display="none";}
       for(const st of Object.values(appState.students)) for(const r of Object.values(st.recordingsByStage||{})) delete r.audioBase64;
       setActiveHeaderMode('students');await refreshCloudLibrary();
     }
@@ -2845,6 +2864,82 @@
     /* جدول سجل الطلاب والتسجيلات (89 طالباً) في لوحة المعلمة */
     let rosterSearchTerm = "";
     let teacherStatusFilter = "all";
+    let teacherRosterStage = "current";
+    let teacherArchiveFilter = "all";
+
+    // Teacher-only historical playback. The view selection never changes live stage settings.
+    function availableTeacherArchiveStages() {
+      if (!isTeacherLoggedIn) return [];
+      const current = Number(appState.stageNumber);
+      return [...new Set(cloudArchive.map(r=>Number(r.stage)).filter(n=>Number.isInteger(n)&&n>0&&n!==current))].sort((a,b)=>b-a);
+    }
+
+    function setTeacherRosterStage(value) {
+      if(!isTeacherLoggedIn) return;
+      teacherRosterStage=availableTeacherArchiveStages().some(n=>String(n)===value)?value:"current";
+      teacherArchiveFilter="all";
+      renderTeacherRosterTable();
+    }
+
+    function setTeacherArchiveFilter(value) {
+      if(!isTeacherLoggedIn || teacherRosterStage==="current") return;
+      teacherArchiveFilter=["all","awaitingApproval","approved"].includes(value)?value:"all";
+      renderTeacherRosterTable();
+    }
+
+    function syncTeacherRosterStageControls() {
+      const stages=availableTeacherArchiveStages();
+      if(!stages.some(n=>String(n)===teacherRosterStage))teacherRosterStage="current";
+      const historical=teacherRosterStage!=="current";
+      const select=document.getElementById("teacherRosterStage");
+      select.innerHTML='<option value="current">المرحلة الحالية ('+esc(appState.stageNumber)+')</option>'+stages.map(n=>`<option value="${n}">المرحلة ${n} — استماع فقط</option>`).join("");
+      select.value=teacherRosterStage;
+      document.getElementById("teacherStatusFilters").style.display=historical?"none":"";
+      const filter=document.getElementById("teacherArchiveFilter");
+      filter.style.display=historical?"":"none";
+      filter.value=teacherArchiveFilter;
+      document.getElementById("teacherArchiveFilterLabel").style.display=historical?"":"none";
+      document.getElementById("teacherArchiveNotice").style.display=historical?"":"none";
+      const search=document.getElementById("rosterQuickSearch");
+      search.placeholder=historical?"بحث بالاسم أو رقم الطالب":"بحث سريع في الجدول";
+      return historical;
+    }
+
+    function renderTeacherArchiveRoster(tbody,head,q) {
+      const stage=teacherRosterStage;
+      const all=cloudArchive.filter(r=>String(Number(r.stage))===stage);
+      const awaiting=all.filter(r=>!r.approved);
+      const approved=all.filter(r=>r.approved);
+      const filter=document.getElementById("teacherArchiveFilter");
+      filter.options[0].textContent=`جميع التسجيلات (${all.length})`;
+      filter.options[1].textContent=`بانتظار الاعتماد (${awaiting.length})`;
+      filter.options[2].textContent=`المعتمدة (${approved.length})`;
+      const candidates=teacherArchiveFilter==="awaitingApproval"?awaiting:teacherArchiveFilter==="approved"?approved:all;
+      const numberQuery=q.replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+      const groups=new Map();
+      for(const r of candidates){
+        const name=String(appState.studentsNames[r.num-1]||"");
+        if(q&&!name.toLowerCase().includes(q)&&String(r.num)!==numberQuery)continue;
+        if(!groups.has(r.num))groups.set(r.num,{name,records:[]});
+        groups.get(r.num).records.push(r);
+      }
+      document.getElementById("teacherArchiveNotice").textContent=`المرحلة ${stage} — للاستماع فقط • ${all.length} تسجيلًا • ${awaiting.length} بانتظار الاعتماد. لا يتغير موعد المرحلة الحالية أو قصتها.`;
+      head.innerHTML="<tr><th>#</th><th>اسم الطالب</th><th>التسجيلات السابقة وحالتها</th></tr>";
+      tbody.innerHTML=[...groups.entries()].sort((a,b)=>a[0]-b[0]).map(([num,group])=>`<tr><td><strong>${num}</strong></td><td>${esc(group.name)}</td><td>${group.records.map((r,i)=>`<div style="padding:8px;border-bottom:1px solid #e2e8f0;"><strong>التسجيل ${i+1}</strong> — <span style="color:${r.approved?"#16783b":"#946200"}">${r.approved?"معتمد":"بانتظار الاعتماد"}</span>${r.createdAt?`<div style="font-size:.8rem;color:#64748b;">${esc(new Date(r.createdAt).toLocaleString("ar-SA"))}</div>`:""}<button type="button" class="btn-blue" onclick="playTeacherArchiveRecording('${esc(r.path)}',this)">🎧 تشغيل</button></div>`).join("")}</td></tr>`).join("")||'<tr><td colspan="3">لا توجد تسجيلات مطابقة.</td></tr>';
+    }
+
+    async function playTeacherArchiveRecording(path,button) {
+      const stage=teacherRosterStage;
+      if(!isTeacherLoggedIn||stage==="current"||!cloudArchive.some(r=>r.path===path&&String(Number(r.stage))===stage))return;
+      button.disabled=true;
+      try{
+        const {data:{session}}=await sb.auth.getSession();
+        if(session?.user?.id!==teacherId)throw Error("سجلي الدخول إلى لوحة المعلمة أولاً.");
+        if(!isTeacherLoggedIn||teacherRosterStage!==stage||!button.isConnected)return;
+        await playCloud(path,button);
+      }catch(e){alert(e.message);}
+      finally{if(button.isConnected)button.disabled=false;}
+    }
     function setTeacherStatusFilter(key,btn){
       teacherStatusFilter=key;
       document.querySelectorAll('#teacherStatusFilters button').forEach(b=>b.classList.toggle('active',b===btn));
@@ -2870,11 +2965,17 @@
       const tbody = document.getElementById("rosterTableBody");
       if (!tbody) return;
       const q = rosterSearchTerm.trim().toLowerCase();
+      const head=tbody.closest("table").querySelector("thead");
+      if(!head.dataset.original)head.dataset.original=head.innerHTML;
+      if(syncTeacherRosterStageControls()){
+        renderTeacherArchiveRoster(tbody,head,q);
+        return;
+      }
       const awaitingApproval = new Set(cloudArchive.filter(r => String(r.stage) === String(appState.stageNumber) && !r.approved).map(r => r.num));
       const approvalButton = document.getElementById('teacherAwaitingApproval');
       if (approvalButton) approvalButton.textContent = `⏳ بانتظار الاعتماد (${awaitingApproval.size})`;
 
-      const head=tbody.closest("table").querySelector("thead"); if(head){if(!head.dataset.original)head.dataset.original=head.innerHTML;head.innerHTML=teacherStatusFilter==="awarded"?"<tr><th>الطالب</th><th>الأوسمة</th></tr>":head.dataset.original;}
+      head.innerHTML=teacherStatusFilter==="awarded"?"<tr><th>الطالب</th><th>الأوسمة</th></tr>":head.dataset.original;
       const rows = appState.studentsNames
         .map((name, idx) => ({ name, num: idx + 1 }))
         .filter(({ name, num }) => {
