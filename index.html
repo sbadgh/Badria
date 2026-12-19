@@ -2006,12 +2006,12 @@
       } catch(e){alert('تعذر الاستماع: '+e.message);button.disabled=false;}
     }
     function audioButton(r){return `<button class="btn-blue" onclick="playCloud('${esc(r.path)}',this)">🎧 تشغيل</button>`;}
-    async function deleteRecording(path, button){
+    async function deleteRecording(path, button, confirmationMessage){
       if(!isTeacherLoggedIn) return;
       const {data:{session}}=await sb.auth.getSession();
       if(session?.user?.id!==teacherId) return;
       if(!cloudArchive.some(r=>r.path===path)) return;
-      if(!confirm('حذف هذا التسجيل نهائياً؟ سيختفي من المكتبة ويمكن للطالب إعادة التسجيل إذا لم توجد مشاركة أخرى للمرحلة.')) return;
+      if(!confirm(confirmationMessage||'حذف هذا التسجيل نهائياً؟ سيختفي من المكتبة ويمكن للطالب إعادة التسجيل إذا لم توجد مشاركة أخرى للمرحلة.')) return;
       button.disabled=true;
       try {
         const {error:approvalError}=await sb.from('hikaya_approved_recordings').delete().eq('object_path',path);
@@ -2024,6 +2024,7 @@
         closeModal('awardModal');
         await loadShared(true); await loadCloudRecordings(true); refreshAllViews(); renderCloudLibrary();
         alert('تم حذف التسجيل.');
+        return true;
       } catch(e) {
         alert('تعذر إكمال الحذف: '+e.message+' — قد يكون النشر ألغي بالفعل.');
         try {await loadShared(true);await loadCloudRecordings(true);refreshAllViews();renderCloudLibrary();}catch(_){}
@@ -2037,6 +2038,7 @@
       const {error}=await (approved?q.delete().eq('object_path',path):q.insert({object_path:path}));
       if(error){alert(error.message);return;}
       await loadShared(true);await loadCloudRecordings(true);refreshAllViews();renderCloudLibrary();
+      return true;
     }
     function renderCloudLibrary(){}
     async function refreshCloudLibrary(){try{await loadShared(isTeacherLoggedIn);await loadCloudRecordings(isTeacherLoggedIn);refreshAllViews();renderCloudLibrary();}catch(e){alert('تعذر تحديث التسجيلات: '+e.message);}}
@@ -2867,11 +2869,15 @@
     let teacherRosterStage = "current";
     let teacherArchiveFilter = "all";
 
-    // Teacher-only historical playback. The view selection never changes live stage settings.
+    let teacherArchiveActionBusy = false;
+    // Teacher-only historical playback and recording moderation. The view selection never changes live stage settings.
     function availableTeacherArchiveStages() {
       if (!isTeacherLoggedIn) return [];
       const current = Number(appState.stageNumber);
-      return [...new Set(cloudArchive.map(r=>Number(r.stage)).filter(n=>Number.isInteger(n)&&n>0&&n!==current))].sort((a,b)=>b-a);
+      const stages=new Set(cloudArchive.map(r=>Number(r.stage)).filter(n=>Number.isInteger(n)&&n>0&&n!==current));
+      const selected=Number(teacherRosterStage);
+      if(Number.isInteger(selected)&&selected>0&&selected!==current)stages.add(selected);
+      return [...stages].sort((a,b)=>b-a);
     }
 
     function setTeacherRosterStage(value) {
@@ -2892,7 +2898,7 @@
       if(!stages.some(n=>String(n)===teacherRosterStage))teacherRosterStage="current";
       const historical=teacherRosterStage!=="current";
       const select=document.getElementById("teacherRosterStage");
-      select.innerHTML='<option value="current">المرحلة الحالية ('+esc(appState.stageNumber)+')</option>'+stages.map(n=>`<option value="${n}">المرحلة ${n} — استماع فقط</option>`).join("");
+      select.innerHTML='<option value="current">المرحلة الحالية ('+esc(appState.stageNumber)+')</option>'+stages.map(n=>`<option value="${n}">المرحلة ${n} — التسجيلات السابقة</option>`).join("");
       select.value=teacherRosterStage;
       document.getElementById("teacherStatusFilters").style.display=historical?"none":"";
       const filter=document.getElementById("teacherArchiveFilter");
@@ -2923,9 +2929,9 @@
         if(!groups.has(r.num))groups.set(r.num,{name,records:[]});
         groups.get(r.num).records.push(r);
       }
-      document.getElementById("teacherArchiveNotice").textContent=`المرحلة ${stage} — للاستماع فقط • ${all.length} تسجيلًا • ${awaiting.length} بانتظار الاعتماد. لا يتغير موعد المرحلة الحالية أو قصتها.`;
+      document.getElementById("teacherArchiveNotice").textContent=`المرحلة ${stage} — إدارة التسجيلات السابقة • ${all.length} تسجيلًا • ${awaiting.length} بانتظار الاعتماد. لا يتغير موعد المرحلة الحالية أو قصتها.`;
       head.innerHTML="<tr><th>#</th><th>اسم الطالب</th><th>التسجيلات السابقة وحالتها</th></tr>";
-      tbody.innerHTML=[...groups.entries()].sort((a,b)=>a[0]-b[0]).map(([num,group])=>`<tr><td><strong>${num}</strong></td><td>${esc(group.name)}</td><td>${group.records.map((r,i)=>`<div style="padding:8px;border-bottom:1px solid #e2e8f0;"><strong>التسجيل ${i+1}</strong> — <span style="color:${r.approved?"#16783b":"#946200"}">${r.approved?"معتمد":"بانتظار الاعتماد"}</span>${r.createdAt?`<div style="font-size:.8rem;color:#64748b;">${esc(new Date(r.createdAt).toLocaleString("ar-SA"))}</div>`:""}<button type="button" class="btn-blue" onclick="playTeacherArchiveRecording('${esc(r.path)}',this)">🎧 تشغيل</button></div>`).join("")}</td></tr>`).join("")||'<tr><td colspan="3">لا توجد تسجيلات مطابقة.</td></tr>';
+      tbody.innerHTML=[...groups.entries()].sort((a,b)=>a[0]-b[0]).map(([num,group])=>`<tr><td><strong>${num}</strong></td><td>${esc(group.name)}</td><td>${group.records.map((r,i)=>`<div style="padding:8px;border-bottom:1px solid #e2e8f0;"><strong>التسجيل ${i+1}</strong> — <span style="color:${r.approved?"#16783b":"#946200"}">${r.approved?"معتمد":"بانتظار الاعتماد"}</span>${r.createdAt?`<div style="font-size:.8rem;color:#64748b;">${esc(new Date(r.createdAt).toLocaleString("ar-SA"))}</div>`:""}<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px;"><button type="button" class="btn-blue" onclick="playTeacherArchiveRecording('${esc(r.path)}',this)">🎧 تشغيل</button>${r.approved?"":`<button type="button" class="btn-green" onclick="manageTeacherArchiveRecording('${esc(r.path)}','approve',this)">✓ اعتماد ونشر</button>`}<button type="button" class="btn-red" onclick="manageTeacherArchiveRecording('${esc(r.path)}','delete',this)">🗑️ حذف</button></div></div>`).join("")}</td></tr>`).join("")||'<tr><td colspan="3">لا توجد تسجيلات مطابقة.</td></tr>';
     }
 
     async function playTeacherArchiveRecording(path,button) {
@@ -2940,6 +2946,35 @@
       }catch(e){alert(e.message);}
       finally{if(button.isConnected)button.disabled=false;}
     }
+    async function manageTeacherArchiveRecording(path,action,button) {
+      const stage=teacherRosterStage;
+      if(teacherArchiveActionBusy||!isTeacherLoggedIn||stage==="current"||stage===String(appState.stageNumber)||!["approve","delete"].includes(action))return;
+      const record=cloudArchive.find(r=>r.path===path&&String(Number(r.stage))===stage);
+      if(!record||(action==="approve"&&record.approved))return;
+      teacherArchiveActionBusy=true;
+      const previousText=button.textContent;
+      button.disabled=true;button.textContent="جارٍ التنفيذ...";
+      try{
+        const {data:{session}}=await sb.auth.getSession();
+        if(session?.user?.id!==teacherId)throw Error("سجلي الدخول إلى لوحة المعلمة أولاً.");
+        if(!isTeacherLoggedIn||teacherRosterStage!==stage||stage===String(appState.stageNumber)||!button.isConnected)return;
+        if(!cloudArchive.some(r=>r.path===path&&String(Number(r.stage))===stage&&(action!=="approve"||!r.approved)))return;
+        let changed;
+        if(action==="approve"){
+          changed=await toggleApproval(path,false);
+        }else{
+          const name=String(appState.studentsNames[record.num-1]||"الطالب");
+          changed=await deleteRecording(path,button,`حذف تسجيل ${name} (رقم ${record.num}) من المرحلة ${stage} نهائيًا؟ لا يمكن استرجاعه، وقد يتأثر استحقاق الوسام إن كان التسجيل معتمدًا.`);
+        }
+        if(changed)await quizStatus();
+      }catch(e){
+        alert("تعذر إكمال العملية أو تحديث العرض: "+(e?.message||e)+" — حدّثي الصفحة للتحقق من حالة التسجيل قبل المحاولة مرة أخرى.");
+      }finally{
+        teacherArchiveActionBusy=false;
+        if(button.isConnected){button.textContent=previousText;button.disabled=false;}
+      }
+    }
+
     function setTeacherStatusFilter(key,btn){
       teacherStatusFilter=key;
       document.querySelectorAll('#teacherStatusFilters button').forEach(b=>b.classList.toggle('active',b===btn));
