@@ -1414,6 +1414,16 @@
       #certPreviewArea, .cert-box { break-inside:avoid; page-break-inside:avoid; }
       .cert-box { margin:0; padding:20px; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
     }
+    #holidayNotice[hidden],#holidayTeacherPanel[hidden],body.holiday-paused .live-ticker-bar{display:none!important}
+    #holidayNotice{background:#fff8e1;color:#203c75;border:2px solid #d9a73e;border-radius:18px;padding:22px;text-align:center;box-shadow:0 4px 16px #17335b19}
+    #holidayNotice h2{margin:0 0 8px;font-size:1.35rem;color:#153876}
+    #holidayNotice p{margin:5px 0;line-height:1.8}
+    #holidayTeacherPanel{margin:14px 0 0;padding:14px;border:1px solid #d9a73e;background:#fff8e6;color:#17335b;border-radius:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;text-align:right}
+    #holidayTeacherPanel button{font:inherit;font-weight:800;border:0;border-radius:10px;padding:12px 16px;color:white;background:#a76b10;cursor:pointer}
+    #holidayTeacherPanel button[data-paused="true"]{background:#198047}
+    #holidayTeacherPanel button:disabled{opacity:.55;cursor:not-allowed}
+    #holidayTeacherState{font-weight:800}
+    #holidayTeacherHint{font-size:.88rem;line-height:1.6;margin:4px 0 0}
   </style>
 </head>
 <body>
@@ -1460,14 +1470,19 @@
   <main class="container content-wrapper">
     <!-- عناصر الواجهة الأساسية (تُخفى عند الدخول إلى لوحة المعلمة) -->
     <div id="studentHomeSections" style="display: flex; flex-direction: column; gap: 22px;">
+      <section id="holidayNotice" hidden role="status">
+        <h2>⏸️ توقّف مؤقت يا فرسان الحكاية!</h2>
+        <p>نلتقي بكم قريبًا لنواصل رحلتنا الممتعة مع القراءة. 📚</p>
+        <p>التسجيل وفهم المقروء متوقفان مؤقتًا. إنجازاتكم وشهاداتكم محفوظة، ويمكنكم الاستماع إلى التسجيلات السابقة.</p>
+      </section>
       <!-- 3. بطاقة القصة الإلزامية (مدة كل حكاية 3 أيام) -->
       <section class="mandatory-hero-card">
         <div class="stage-gold-pill" id="stageBadge">📌 القصة الإلزامية الحالية (المرحلة 1)</div>
         <h2 class="mandatory-main-title" id="activeStoryTitle">1. الأرنب الذكي والسلحفاة المثابرة 🐇🐢</h2>
-        <p class="mandatory-sub-desc">مطلوب من جميع أبطال الصف (89 طالبًا) قراءة هذه القصة وتسجيلها بصوتهم الجميل قبل انتهاء المهلة!</p>
+        <p class="mandatory-sub-desc" id="mandatoryParticipationDesc">مطلوب من جميع أبطال الصف (89 طالبًا) قراءة هذه القصة وتسجيلها بصوتهم الجميل قبل انتهاء المهلة!</p>
 
         <div class="countdown-glass-box">
-          <div class="countdown-caption">⏳ تفتح القصة الإلزامية الجديدة بعد:</div>
+          <div class="countdown-caption" id="holidayCountdownCaption">⏳ تفتح القصة الإلزامية الجديدة بعد:</div>
           <div class="countdown-digits" id="liveCountdown">02 يوم و 23 ساعة و 59 دقيقة و 60 ثانية</div>
         </div>
 
@@ -1566,6 +1581,13 @@
         <h2 class="admin-hero-title">لوحة إدارة مبادرة "حكاية بصوتي"</h2>
         <p class="admin-hero-sub">متابعة أبطال الصف الـ 89، منح الأوسمة، وإصدار الشهادات</p>
 
+        <div id="holidayTeacherPanel">
+          <div style="flex:1;min-width:180px">
+            <div id="holidayTeacherState" role="status">جارٍ التحقق من حالة المبادرة...</div>
+            <p id="holidayTeacherHint">إيقاف المشاركات وتجميد عداد المرحلة دون حذف الإنجازات.</p>
+          </div>
+          <button id="holidayToggleBtn" type="button" onclick="toggleInitiativeHoliday()" disabled>⏳ جارٍ التحقق</button>
+        </div>
         <div class="admin-toolbar-row">
           <button class="admin-action-blue" id="dashManageNamesBtn" type="button" onclick="openNamesManagerModal()">📝 إدارة وتصدير الأسماء (89)</button>
           <button class="admin-action-indigo" id="dashManageStoriesBtn" type="button" onclick="openStoriesManagerModal()">📚 إدارة القصص الإلزامية (3 أيام)</button>
@@ -1925,6 +1947,7 @@
             activeStoryId: parsed.activeStoryId || DEFAULT_STORIES[0].id,
             cycleStart: parsed.cycleStart || Date.now(),
             stageNumber: parsed.stageNumber || 1,
+            holidayPausedAt: parsed.holidayPausedAt || null,
             students: parsed.students || {}
           };
         }
@@ -1962,6 +1985,68 @@
     }
     const teacherId = 'f6797e3e-360a-47c6-94de-12416389d347';
     let appState = loadAppState();
+    let holidayPausedAt=appState.holidayPausedAt||null, holidaySupported=false, holidayBusy=false, holidayPollBusy=false;
+    const holidayMessage='المبادرة متوقفة مؤقتًا. نلتقي بكم قريبًا لنواصل رحلتنا مع القراءة.';
+    function holidayPaused(){return !!holidayPausedAt;}
+    function renderHolidayState(){
+      const paused=holidayPaused();
+      document.body.classList.toggle('holiday-paused',paused);
+      document.getElementById('holidayNotice').hidden=!paused;
+      document.getElementById('mandatoryParticipationDesc').textContent=paused?'يمكنكم قراءة القصة والاستماع للتسجيلات. تبقى المرحلة الحالية محفوظة حتى الاستئناف.':'مطلوب من جميع أبطال الصف (89 طالبًا) قراءة هذه القصة وتسجيلها بصوتهم الجميل قبل انتهاء المهلة!';
+      document.getElementById('holidayCountdownCaption').textContent=paused?'⏸️ الوقت المتبقي عند الاستئناف:':'⏳ تفتح القصة الإلزامية الجديدة بعد:';
+      const btn=document.getElementById('holidayToggleBtn');
+      btn.dataset.paused=String(paused);
+      btn.disabled=holidayBusy||!holidaySupported;
+      btn.textContent=holidayBusy?'جارٍ الحفظ...':!holidaySupported?'⏳ جارٍ التحقق':paused?'▶️ استئناف المبادرة':'⏸️ إيقاف المبادرة مؤقتًا';
+      document.getElementById('holidayTeacherState').textContent=!holidaySupported?'حالة المبادرة غير متاحة بعد':paused?'⏸️ المبادرة متوقفة مؤقتًا':'🟢 المبادرة مستمرة';
+      document.getElementById('holidayTeacherHint').textContent=!holidaySupported?'تحققي من الاتصال وتحديث إعدادات قاعدة البيانات.':paused?'العداد متوقف، ولا تستقبل المبادرة مشاركات جديدة. جميع الإنجازات محفوظة.':'تجميد عداد المرحلة وإيقاف التسجيل وفهم المقروء مؤقتًا.';
+      const cardNotice=document.getElementById('holidayCardNotice');
+      if(cardNotice&&!paused)cardNotice.textContent='▶️ تم استئناف المبادرة. أغلق البطاقة وأعد فتحها للمشاركة.';
+      if(paused){
+        const fb=document.getElementById('studentRecFeedback');
+        if(fb&& !cloudBusy)fb.textContent=holidayMessage;
+      }
+    }
+    async function readHolidayState(){
+      const {data,error}=await sb.from('hikaya_settings').select('id,active_story_id,stage_number,cycle_start,principal_name,paused_at').eq('id',1).single();
+      if(error||!data)throw Error('تعذر التحقق من حالة المبادرة. تحققي من الاتصال وحاولي مجددًا.');
+      const changed=!holidaySupported||holidayPausedAt!==(data.paused_at||null);
+      if(changed){
+        applySettings(data);
+        saveAppState();
+        refreshAllViews();
+      }
+      return data;
+    }
+    async function ensureHolidayOpen(){
+      const r=await readHolidayState();
+      if(r.paused_at)throw Error(holidayMessage);
+    }
+    async function pollHoliday(){
+      if(holidayBusy||holidayPollBusy||!sb)return;
+      holidayPollBusy=true;
+      try{await readHolidayState();}catch(e){console.warn('holiday',e.message);}finally{holidayPollBusy=false;}
+    }
+    async function toggleInitiativeHoliday(){
+      if(holidayBusy||!isTeacherLoggedIn)return;
+      holidayBusy=true;
+      renderHolidayState();
+      try{
+        const {data:{session}}=await sb.auth.getSession();
+        if(session?.user?.id!==teacherId)throw Error('يلزم الدخول بحساب المعلمة.');
+        const current=await readHolidayState(), next=!current.paused_at;
+        if(!confirm(next?'إيقاف المبادرة مؤقتًا؟ سيتوقف التسجيل والاختبارات والعداد، وتبقى الإنجازات محفوظة.':'استئناف المبادرة؟ سيعود التسجيل وفهم المقروء ويكمل العداد من حيث توقف.'))return;
+        const {data,error}=await sb.rpc('hikaya_set_initiative_paused',{p_paused:next});
+        if(error)throw error;
+        const r=Array.isArray(data)?data[0]:data;
+        if(!r||Boolean(r.paused_at)!==next)throw Error('لم يتم تأكيد الحالة الجديدة.');
+        applySettings(r);
+        saveAppState();
+        refreshAllViews();
+        alert(next?'تم إيقاف المبادرة مؤقتًا لجميع الطلاب.':'تم استئناف المبادرة بنجاح.');
+      }catch(e){alert('لم يتم تغيير الحالة: '+e.message);}
+      finally{holidayBusy=false;renderHolidayState();}
+    }
     let cloudBusy = false;
     let cloudArchive = [];
     let submissionKeys = new Set(), submissionReady = false;
@@ -2165,7 +2250,7 @@
 
     /* لا تفتح القصة الثانية تلقائياً إلا بعد انتهاء مدة الـ 3 أيام كاملة */
     function checkAutoThreeDayCycle() {
-      if(!sharedReady) return;
+      if(!sharedReady||holidayPaused()) return;
       const now = Date.now();
       let updated = false;
       while (now - appState.cycleStart >= THREE_DAYS_MS) {
@@ -2192,7 +2277,7 @@
       if (stageBadge) stageBadge.textContent = `📌 القصة الإلزامية الحالية (المرحلة ${appState.stageNumber})`;
       if (activeTitle) activeTitle.textContent = activeStory.title;
 
-      const remMs = Math.max(0, THREE_DAYS_MS - (Date.now() - appState.cycleStart));
+      const remMs = Math.max(0, THREE_DAYS_MS - ((holidayPaused()?Date.parse(holidayPausedAt):Date.now()) - appState.cycleStart));
       const totalSeconds = Math.ceil(remMs / 1000);
 
       let days = Math.floor(totalSeconds / 86400);
@@ -2468,10 +2553,10 @@
             </div>
 
             <div class="tile-actions">
-              <button class="tile-main-btn" type="button" onclick="openStudentModal(${num})" ${!rec && (submitted(num)||!submissionReady) ? "disabled" : ""}>
-                ${rec ? "🎧 الاستماع" : submitted(num) ? "⏳ بانتظار الاعتماد" : !submissionReady ? "جارٍ التحقق" : "🎙️ تسجيل"}
+              <button class="tile-main-btn" type="button" onclick="openStudentModal(${num})" ${!holidayPaused() && !rec && (submitted(num)||!submissionReady) ? "disabled" : ""}>
+                ${rec ? "🎧 الاستماع" : holidayPaused() ? "📋 عرض البطاقة" : submitted(num) ? "⏳ بانتظار الاعتماد" : !submissionReady ? "جارٍ التحقق" : "🎙️ تسجيل"}
               </button>
-              ${completionStory===getActiveMandatoryStory().id && completedQuiz.has(num) ? `<button class="tile-main-btn tile-quiz-btn" style="background:#eab308;color:#422006;opacity:1" disabled>✓ أتممت الفهم</button>` : quizEnabled && completionStory===getActiveMandatoryStory().id ? `<button class="tile-main-btn tile-quiz-btn" type="button" onclick="quizOpen(${num})">📖 أقرأ وأفهم</button>` : ""}
+              ${completionStory===getActiveMandatoryStory().id && completedQuiz.has(num) ? `<button class="tile-main-btn tile-quiz-btn" style="background:#eab308;color:#422006;opacity:1" disabled>✓ أتممت الفهم</button>` : !holidayPaused() && quizEnabled && completionStory===getActiveMandatoryStory().id ? `<button class="tile-main-btn tile-quiz-btn" type="button" onclick="quizOpen(${num})">📖 أقرأ وأفهم</button>` : ""}
               <button id="tileLikeBtn_${num}" class="like-only-btn ${sData.liked ? "liked" : ""}" type="button" onclick="toggleStudentLike(${num})">
                 👍 <span>${sData.likes || 0}</span>
               </button>
@@ -2591,6 +2676,8 @@
             ${existingRec.approved ? audioButton(existingRec) : "بانتظار الاعتماد"}
           </div>
         `;
+      } else if(holidayPaused()) {
+        recBlockHtml = `<div class="locked-banner" id="holidayCardNotice">⏸️ ${holidayMessage} ${submitted(num)?"تم إرسال تسجيلك وهو بانتظار الاعتماد.":""}</div>`;
       } else if(submitted(num)||!submissionReady) {
         recBlockHtml = `<div class="locked-banner">${submitted(num)?"تم الإرسال – بانتظار اعتماد المعلمة":"جارٍ التحقق من حالة التسجيل"}</div>`;
       } else {
@@ -2651,7 +2738,11 @@
       openModal("studentModal");
     }
 
-    function startCountdown321() {
+    async function startCountdown321() {
+      if(countdown321Interval||recorderObj?.state==='recording')return;
+      const opening=openedStoryContext;
+      try{await ensureHolidayOpen();}catch(e){alert(e.message);return;}
+      if(opening!==openedStoryContext||openedStudentNum===null||!document.getElementById('studentModal').classList.contains('open')||countdown321Interval||recorderObj?.state==='recording')return;
       stopNarration(true);
       const startBtn = document.getElementById("startRecBtn");
       const cdEl = document.getElementById("count321Display");
@@ -2676,6 +2767,7 @@
     }
 
     async function beginRealMicRecording() {
+      if(holidayPaused()){alert(holidayMessage);return;}
       stopNarration(true);
       const fb = document.getElementById("studentRecFeedback");
       if (fb) fb.textContent = "";
@@ -2826,6 +2918,7 @@
       if(button) button.disabled=true;
       try {
         if(!sb) throw new Error('تعذر تحميل مكتبة الاتصال');
+        await ensureHolidayOpen();
         if(fb) fb.textContent='جارٍ رفع التسجيل...';
         let {data:{session}}=await sb.auth.getSession();
         if(!session){ const token=captchaToken("studentCaptcha"); let result; try { result=await sb.auth.signInAnonymously({options:{captchaToken:token}}); } finally { resetCaptcha("studentCaptcha"); } const {data,error}=result; if(error) throw error; session=data.session; }
@@ -2835,6 +2928,7 @@
         if(!check.data){const code=prompt('أدخل رمز الطلاب المكون من 8 أرقام'); if(code===null) throw new Error('تم إلغاء الإرسال'); const result=await sb.rpc('hikaya_verify_code',{p_code:code.trim()}); if(result.error) throw result.error; if(!result.data) throw new Error('الرمز غير صحيح أو تم تجاوز عدد المحاولات');}
         await loadShared(false);
         if(!sharedReady) throw new Error("تعذر التحقق من القصة الإلزامية");
+        if(holidayPaused())throw Error(holidayMessage);
         checkAutoThreeDayCycle();
         if(stage!==appState.stageNumber || context.id!==getActiveMandatoryStory().id || context.text!==getActiveMandatoryStory().text) throw new Error("تغيرت القصة الإلزامية؛ أغلق البطاقة وافتحها مجدداً لتسجيل القصة الحالية");
         await loadSubmissionStatus();
@@ -3403,6 +3497,7 @@
 
     function refreshAllViews() {
       syncFooterText();
+      renderHolidayState();
       updateCountdownClock();
       renderHonorAndStats();
       renderStudentsGrid();
@@ -3461,8 +3556,17 @@ function medalText(n){return n>=10?'🥇 فارس القراءة':n>=6?'🥈 ف�
     function medalProgress(n){const target=n<3?3:n<6?6:10;return `<div style="padding:8px;font-size:.85rem">${medalText(n)} — ${n} قصة معتمدة<progress style="width:100%" max="${target}" value="${Math.min(n,target)}"></progress>${n>=10?'أحسنت يا فارس الحكاية!':'بقي '+(target-n)+' للحصول على الوسام التالي'}</div>`;}
     async function writeCloud(query){try{const {error}=await query;if(error)throw error;return true;}catch(e){alert('لم يتم الحفظ في قاعدة البيانات: '+e.message);return false;}}
     async function rows(table){let all=[];for(let i=0;;i+=500){const {data,error}=await sb.from(table).select('*').range(i,i+499);if(error)throw error;all.push(...data);if(data.length<500)return all;}}
-    function applySettings(r){appState.activeStoryId=r.active_story_id||appState.stories[0].id;appState.stageNumber=r.stage_number;appState.cycleStart=Date.parse(r.cycle_start);appState.principalName=r.principal_name||appState.principalName;}
-    async function setSettings(patch){const r={id:1,active_story_id:appState.activeStoryId,stage_number:appState.stageNumber,cycle_start:new Date(appState.cycleStart).toISOString(),principal_name:appState.principalName,...patch};if(!await writeCloud(sb.from('hikaya_settings').upsert(r)))return false;applySettings(r);return true;}
+    function applySettings(r){appState.activeStoryId=r.active_story_id||appState.stories[0].id;appState.stageNumber=r.stage_number;appState.cycleStart=Date.parse(r.cycle_start);appState.principalName=r.principal_name||appState.principalName;if(Object.prototype.hasOwnProperty.call(r,"paused_at")){holidaySupported=true;holidayPausedAt=r.paused_at||null;appState.holidayPausedAt=holidayPausedAt;}}
+    async function setSettings(patch){
+      if(holidayPaused()&&['stage_number','active_story_id','cycle_start'].some(k=>k in patch)){alert('استأنفي المبادرة أولًا قبل تغيير المرحلة أو العداد.');return false;}
+      try{
+        const table=sb.from('hikaya_settings');
+        const initial={id:1,active_story_id:appState.activeStoryId,stage_number:appState.stageNumber,cycle_start:new Date(appState.cycleStart).toISOString(),principal_name:appState.principalName,...patch};
+        const query=sharedReady?table.update(patch).eq('id',1):table.upsert(initial);
+        const {data,error}=await query.select().single();if(error)throw error;
+        applySettings(data);return true;
+      }catch(e){alert('لم يتم الحفظ في قاعدة البيانات: '+e.message);return false;}
+    }
     async function loadShared(teacher=false){
       const {data:{session}}=await sb.auth.getSession();teacher=teacher&&session?.user?.id===teacherId;
       let [names,stories,badges,likes,ach,settings]=await Promise.all(['hikaya_students','hikaya_stories','hikaya_badges','hikaya_likes','hikaya_achievements','hikaya_settings'].map(rows));
@@ -3507,11 +3611,11 @@ function medalText(n){return n>=10?'🥇 فارس القراءة':n>=6?'🥈 ف�
     function quizShow(html){const d=quizDialog();d.querySelector('.quiz-content').innerHTML=html;if(!d.open)d.showModal();}
     function quizMessage(t){document.getElementById('quizMessage').textContent=t;}
     function quizClose(){if(quizBusy)return;quizDialog().close();quizDialog().querySelector('.quiz-content').innerHTML='';}
-    async function quizOpen(n){if(quizBusy)return;stopNarration(true);await quizStatus();if(!quizEnabled){alert('الاختبار مغلق');return;}if(completedQuiz.has(n))return;activeQuizStory={...getActiveMandatoryStory()};quizNum=n;quizIndex=0;quizAnswers=[];quizShow(`<h2>📖 أقرأ وأفهم</h2><p>${esc(appState.studentsNames[n-1])}</p><p>عشرة أسئلة — محاولة واحدة — دون عداد تنازلي</p>${quizMode==='none'?'':`<label>أدخل ${quizMode==='shared'?'الرمز الموحد':'رمزك الفردي'}<input id="quizPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="display:block;width:100%;padding:12px"></label>`}<div id="quizCaptcha"></div><p id="quizMessage" role="status"></p><button class="btn-green" onclick="quizStart()">ابدأ الاختبار</button>`);}
-    async function quizStart(){if(quizBusy)return;quizBusy=true;try{let {data:{session}}=await sb.auth.getSession();if(!session){const token=captchaToken('quizCaptcha');try{const r=await sb.auth.signInAnonymously({options:{captchaToken:token}});if(r.error)throw r.error;session=r.data.session;}finally{resetCaptcha('quizCaptcha');}}if(!session?.user?.is_anonymous)throw Error('اخرجي من حساب المعلمة قبل الاختبار');const pin=document.getElementById('quizPin')?.value||null;if(!await (quizMode!=='individual'&&activeQuizStory.id==='story_1'?quizRpc('hikaya_quiz_start',{p_student:quizNum,p_pin:pin}):quizRpc('hikaya_quiz_start_v2',{p_quiz_id:activeQuizStory.id,p_student:quizNum,p_pin:pin})))throw Error('تعذر البدء: تحقق من الرمز أو حالة الاختبار أو وجود محاولة سابقة');activeQuizQuestions=(await quizRpc('hikaya_get_quiz_questions',{p_quiz_id:activeQuizStory.id})).map(q=>[q.question_text,...q.options]);if(activeQuizQuestions.length!==10)throw Error('الأسئلة غير مكتملة');quizRender();}catch(e){quizMessage(e.message);}finally{quizBusy=false;}}
+    async function quizOpen(n){if(quizBusy)return;stopNarration(true);try{await ensureHolidayOpen();}catch(e){alert(e.message);return;}await quizStatus();if(holidayPaused()){alert(holidayMessage);return;}if(!quizEnabled){alert('الاختبار مغلق');return;}if(completedQuiz.has(n))return;activeQuizStory={...getActiveMandatoryStory()};quizNum=n;quizIndex=0;quizAnswers=[];quizShow(`<h2>📖 أقرأ وأفهم</h2><p>${esc(appState.studentsNames[n-1])}</p><p>عشرة أسئلة — محاولة واحدة — دون عداد تنازلي</p>${quizMode==='none'?'':`<label>أدخل ${quizMode==='shared'?'الرمز الموحد':'رمزك الفردي'}<input id="quizPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="display:block;width:100%;padding:12px"></label>`}<div id="quizCaptcha"></div><p id="quizMessage" role="status"></p><button class="btn-green" onclick="quizStart()">ابدأ الاختبار</button>`);}
+    async function quizStart(){if(quizBusy)return;quizBusy=true;try{await ensureHolidayOpen();let {data:{session}}=await sb.auth.getSession();if(!session){const token=captchaToken('quizCaptcha');try{const r=await sb.auth.signInAnonymously({options:{captchaToken:token}});if(r.error)throw r.error;session=r.data.session;}finally{resetCaptcha('quizCaptcha');}}if(!session?.user?.is_anonymous)throw Error('اخرجي من حساب المعلمة قبل الاختبار');const pin=document.getElementById('quizPin')?.value||null;if(!await (quizMode!=='individual'&&activeQuizStory.id==='story_1'?quizRpc('hikaya_quiz_start',{p_student:quizNum,p_pin:pin}):quizRpc('hikaya_quiz_start_v2',{p_quiz_id:activeQuizStory.id,p_student:quizNum,p_pin:pin})))throw Error('تعذر البدء: تحقق من الرمز أو حالة الاختبار أو وجود محاولة سابقة');activeQuizQuestions=(await quizRpc('hikaya_get_quiz_questions',{p_quiz_id:activeQuizStory.id})).map(q=>[q.question_text,...q.options]);if(activeQuizQuestions.length!==10)throw Error('الأسئلة غير مكتملة');quizRender();}catch(e){quizMessage(e.message);}finally{quizBusy=false;}}
     function quizRender(){const q=activeQuizQuestions[quizIndex];quizShow(`<h2>🐇 أقرأ وأفهم 🐢</h2><details open><summary>نص القصة</summary><h3>${esc(activeQuizStory.title)}</h3><p style="line-height:2;font-size:1.15rem">${esc(activeQuizStory.text)}</p></details><p>السؤال ${quizIndex+1} من 10</p><progress max="10" value="${quizAnswers.filter(Boolean).length}" style="width:100%"></progress><h3>${esc(q[0])}</h3>${q.slice(1,5).map((v,i)=>`<label class="quiz-option"><input type="radio" name="quizAnswer" value="${i+1}" ${quizAnswers[quizIndex]===i+1?'checked':''} onchange="quizAnswers[quizIndex]=${i+1}"> ${esc(v)}</label>`).join('')}<p id="quizMessage" role="status"></p><button class="btn-blue" onclick="quizBack()" ${quizIndex===0?'disabled':''}>السابق</button> <button class="btn-green" onclick="quizNext()">${quizIndex===9?'تسليم الإجابات':'التالي'}</button>`);}
     function quizBack(){if(!quizBusy&&quizIndex>0){quizIndex--;quizRender();}}
-    async function quizNext(){if(quizBusy)return;if(!quizAnswers[quizIndex]){quizMessage('اختر إجابة أولاً');return;}if(quizIndex<9){quizIndex++;quizRender();return;}if(!confirm('هل أنت مستعد لتسليم إجاباتك؟'))return;quizBusy=true;try{const score=await (quizMode!=='individual'&&activeQuizStory.id==='story_1'?quizRpc('hikaya_quiz_submit',{p_student:quizNum,p_answers:quizAnswers}):quizRpc('hikaya_quiz_submit_v2',{p_quiz_id:activeQuizStory.id,p_student:quizNum,p_answers:quizAnswers}));if(score<0)throw Error('تعذر التسليم: الاختبار مغلق أو انتهت الجلسة أو توجد محاولة سابقة');await quizStatus();quizShow(`<h2>🌟 أحسنت!</h2><p>تم حفظ إجاباتك.</p><h2>${score} / 10</h2><button class="btn-blue" onclick="quizClose()">إغلاق</button>`);}catch(e){quizMessage(e.message);}finally{quizBusy=false;}}
+    async function quizNext(){if(quizBusy)return;if(holidayPaused()){quizMessage(holidayMessage);return;}if(!quizAnswers[quizIndex]){quizMessage('اختر إجابة أولاً');return;}if(quizIndex<9){quizIndex++;quizRender();return;}if(!confirm('هل أنت مستعد لتسليم إجاباتك؟'))return;quizBusy=true;try{await ensureHolidayOpen();const score=await (quizMode!=='individual'&&activeQuizStory.id==='story_1'?quizRpc('hikaya_quiz_submit',{p_student:quizNum,p_answers:quizAnswers}):quizRpc('hikaya_quiz_submit_v2',{p_quiz_id:activeQuizStory.id,p_student:quizNum,p_answers:quizAnswers}));if(score<0)throw Error('تعذر التسليم: الاختبار مغلق أو انتهت الجلسة أو توجد محاولة سابقة');await quizStatus();quizShow(`<h2>🌟 أحسنت!</h2><p>تم حفظ إجاباتك.</p><h2>${score} / 10</h2><button class="btn-blue" onclick="quizClose()">إغلاق</button>`);}catch(e){quizMessage(e.message);}finally{quizBusy=false;}}
     async function quizAdmin(id=getActiveMandatoryStory().id){if(quizBusy)return;quizBusy=true;try{const {data:{session}}=await sb.auth.getSession();if(session?.user?.id!==teacherId)throw Error('غير مصرح');const [status,results]=await Promise.all([quizRpc('hikaya_quiz_status_v2',{p_quiz_id:id}),quizRpc('hikaya_quiz_teacher_results_v2',{p_quiz_id:id})]);const enabled=!!status[0]?.enabled,mode=status[0]?.access_mode||'individual';quizShow(`<h2>📊 نتائج فهم المقروء</h2><label>اختر القصة <select id="quizAdminStory" class="field-select" onchange="quizAdmin(this.value)">${appState.stories.map(s=>`<option value="${esc(s.id)}" ${s.id===id?'selected':''}>${esc(s.title)}</option>`).join('')}</select></label><button class="btn-blue" onclick="quizEditor(document.getElementById('quizAdminStory').value)">إدارة أسئلة القصص</button><p>عدد المشاركين: ${results.length} / 89 — المتوسط: ${results.length?(results.reduce((a,r)=>a+r.score,0)/results.length).toFixed(1):'—'} / 10</p><p>الحالة: ${enabled?'مفتوح':'مغلق'}</p><button class="btn-green" onclick="quizAdminAction('enabled',${!enabled})">${enabled?'إغلاق':'فتح'} الاختبار</button><p>طريقة الدخول: <select id="quizModeSelect"><option value="individual" ${mode==='individual'?'selected':''}>رمز فردي</option><option value="shared" ${mode==='shared'?'selected':''}>رمز موحد</option><option value="none" ${mode==='none'?'selected':''}>دون رمز</option></select> <button class="btn-blue" onclick="quizAdminAction('mode',document.getElementById('quizModeSelect').value)">حفظ</button></p><p>الرمز الموحد ودون رمز لا يثبتان هوية الطالب.</p><button class="btn-blue" onclick="quizAdminAction('shared')">تغيير الرمز الموحد</button><p><input id="quizSearch" placeholder="بحث بالاسم أو الرقم" oninput="quizFilter(this.value)"></p><div style="overflow:auto"><table class="quiz-table"><thead><tr><th>الطالب</th><th>الدرجة</th><th>المدة</th><th>الإدارة</th></tr></thead><tbody>${appState.studentsNames.map((name,i)=>{const n=i+1,r=results.find(x=>Number(x.student_number)===n);return `<tr data-search="${esc(n+' '+name)}"><td>${n} — ${esc(name)}</td><td>${r?r.score+'/10':'لم يختبر'}</td><td>${r?Math.floor(r.duration_seconds/60)+' د '+r.duration_seconds%60+' ث':'—'}</td><td>${r?`<button onclick="quizAdminAction('reset',${n})">إعادة الاختبار</button>`:''} <button onclick="quizAdminAction('pin',${n})">تغيير الرمز</button></td></tr>`}).join('')}</tbody></table></div>`);}catch(e){alert(e.message);}finally{quizBusy=false;}}
     function quizFilter(v){quizDialog().querySelectorAll('tr[data-search]').forEach(r=>r.hidden=!r.dataset.search.includes(v.trim()));}
     async function quizAdminAction(action,v){if(quizBusy)return;const id=document.getElementById('quizAdminStory')?.value;if(!id)return;const title=appState.stories.find(s=>s.id===id)?.title||id;quizBusy=true;let ok=false;try{let r;if(action==='enabled')r=await quizRpc('hikaya_teacher_set_quiz_enabled',{p_quiz_id:id,p_enabled:v});if(action==='mode'){if(!confirm('تغيير طريقة الدخول يغلق الاختبار ويلغي الجلسات الحالية. متابعة؟'))return;r=await quizRpc('hikaya_quiz_set_access_v2',{p_quiz_id:id,p_mode:v});}if(action==='reset'){if(!confirm('ستحذف نتيجة الطالب في قصة '+title+' فقط. متابعة؟'))return;r=await quizRpc('hikaya_quiz_reset_attempt_v2',{p_quiz_id:id,p_student:v});}if(action==='pin'||action==='shared'){if(action==='pin'&&!confirm('تغيير الرمز الفردي للطالب يؤثر على جميع القصص. متابعة؟'))return;const p=prompt('أدخل رمزاً جديداً من أربعة أرقام');if(p===null)return;if(!/^[0-9]{4}$/.test(p))throw Error('الرمز يجب أن يتكون من أربعة أرقام');r=action==='pin'?await quizRpc('hikaya_quiz_reset_pin',{p_student:v,p_pin:p}):await quizRpc('hikaya_quiz_set_shared_pin_v2',{p_quiz_id:id,p_pin:p});}if(!r)throw Error('لم يتم الحفظ');ok=true;}catch(e){alert(e.message);}finally{quizBusy=false;}if(ok){await quizStatus();await quizAdmin(id);}}
@@ -3562,6 +3666,8 @@ function medalText(n){return n>=10?'🥇 فارس القراءة':n>=6?'🥈 ف�
     document.body.appendChild(library);
     (async()=>{try{const {data:{session}}=await sb.auth.getSession();isTeacherLoggedIn=session?.user?.id===teacherId;await loadShared(isTeacherLoggedIn);await loadCloudRecordings(isTeacherLoggedIn);refreshAllViews();renderCloudLibrary();}catch(e){console.warn('تعذر تحميل التسجيلات',e);}})();
     setInterval(updateCountdownClock, 1000);
+    setInterval(pollHoliday, 15000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollHoliday();});
   </script>
 </body>
 </html>
