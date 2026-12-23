@@ -1415,9 +1415,13 @@
       .cert-box { margin:0; padding:20px; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
     }
     #holidayNotice[hidden],#holidayTeacherPanel[hidden],body.holiday-paused .live-ticker-bar{display:none!important}
-    #holidayNotice{background:#fff8e1;color:#203c75;border:2px solid #d9a73e;border-radius:18px;padding:22px;text-align:center;box-shadow:0 4px 16px #17335b19}
-    #holidayNotice h2{margin:0 0 8px;font-size:1.35rem;color:#153876}
-    #holidayNotice p{margin:5px 0;line-height:1.8}
+    body.holiday-paused #holidayCountdownCaption,body.holiday-paused #liveCountdown{display:none!important}
+    body.holiday-paused .countdown-glass-box{border:1px solid #d9a73e}
+    #holidayNotice{color:#fde68a;padding:4px 0;text-align:center}
+    #holidayNotice h2{margin:0 0 10px;font-size:clamp(1.12rem,3vw,1.4rem);font-weight:900;color:#fde68a;line-height:1.6}
+    #holidayNotice p{margin:5px 0;line-height:1.8;color:#fde68a;overflow-wrap:break-word}
+    #holidayNotice .holiday-greeting{font-weight:800;font-size:clamp(1rem,2.8vw,1.22rem)}
+    #holidayNotice .holiday-kept{margin-top:12px;padding-top:12px;border-top:1px solid rgba(253,230,138,.38);font-size:clamp(.85rem,2.5vw,1rem);font-weight:600}
     #holidayTeacherPanel{margin:14px 0 0;padding:14px;border:1px solid #d9a73e;background:#fff8e6;color:#17335b;border-radius:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;text-align:right}
     #holidayTeacherPanel button{font:inherit;font-weight:800;border:0;border-radius:10px;padding:12px 16px;color:white;background:#a76b10;cursor:pointer}
     #holidayTeacherPanel button[data-paused="true"]{background:#198047}
@@ -1470,11 +1474,6 @@
   <main class="container content-wrapper">
     <!-- عناصر الواجهة الأساسية (تُخفى عند الدخول إلى لوحة المعلمة) -->
     <div id="studentHomeSections" style="display: flex; flex-direction: column; gap: 22px;">
-      <section id="holidayNotice" hidden role="status">
-        <h2>⏸️ توقّف مؤقت يا فرسان الحكاية!</h2>
-        <p>نلتقي بكم قريبًا لنواصل رحلتنا الممتعة مع القراءة. 📚</p>
-        <p>التسجيل وفهم المقروء متوقفان مؤقتًا. إنجازاتكم وشهاداتكم محفوظة، ويمكنكم الاستماع إلى التسجيلات السابقة.</p>
-      </section>
       <!-- 3. بطاقة القصة الإلزامية (مدة كل حكاية 3 أيام) -->
       <section class="mandatory-hero-card">
         <div class="stage-gold-pill" id="stageBadge">📌 القصة الإلزامية الحالية (المرحلة 1)</div>
@@ -1484,6 +1483,11 @@
         <div class="countdown-glass-box">
           <div class="countdown-caption" id="holidayCountdownCaption">⏳ تفتح القصة الإلزامية الجديدة بعد:</div>
           <div class="countdown-digits" id="liveCountdown">02 يوم و 23 ساعة و 59 دقيقة و 60 ثانية</div>
+          <section id="holidayNotice" hidden role="status">
+            <h2>⏸️ توقّف مؤقت يا فرسان الحكاية!</h2>
+            <p class="holiday-greeting">نلتقي بكم قريبًا لنواصل رحلتنا الممتعة مع القراءة. 📚</p>
+            <p class="holiday-kept">إنجازاتكم وشهاداتكم محفوظة، ويمكنكم الاستماع إلى التسجيلات السابقة.</p>
+          </section>
         </div>
 
         <button class="open-interactive-reader-btn" id="openMandatoryReaderBtn" type="button" onclick="openStandaloneReader()">
@@ -1993,7 +1997,7 @@
       document.body.classList.toggle('holiday-paused',paused);
       document.getElementById('holidayNotice').hidden=!paused;
       document.getElementById('mandatoryParticipationDesc').textContent=paused?'يمكنكم قراءة القصة والاستماع للتسجيلات. تبقى المرحلة الحالية محفوظة حتى الاستئناف.':'مطلوب من جميع أبطال الصف (89 طالبًا) قراءة هذه القصة وتسجيلها بصوتهم الجميل قبل انتهاء المهلة!';
-      document.getElementById('holidayCountdownCaption').textContent=paused?'⏸️ الوقت المتبقي عند الاستئناف:':'⏳ تفتح القصة الإلزامية الجديدة بعد:';
+      document.getElementById('holidayCountdownCaption').textContent=paused?'⏸️ المبادرة متوقفة مؤقتًا':'⏳ تفتح القصة الإلزامية الجديدة بعد:';
       const btn=document.getElementById('holidayToggleBtn');
       btn.dataset.paused=String(paused);
       btn.disabled=holidayBusy||!holidaySupported;
@@ -2277,7 +2281,12 @@
       if (stageBadge) stageBadge.textContent = `📌 القصة الإلزامية الحالية (المرحلة ${appState.stageNumber})`;
       if (activeTitle) activeTitle.textContent = activeStory.title;
 
-      const remMs = Math.max(0, THREE_DAYS_MS - ((holidayPaused()?Date.parse(holidayPausedAt):Date.now()) - appState.cycleStart));
+      if (holidayPaused()) {
+        if (clockEl) clockEl.textContent = "نلتقي بكم قريبًا 📚";
+        return;
+      }
+
+      const remMs = Math.max(0, THREE_DAYS_MS - (Date.now() - appState.cycleStart));
       const totalSeconds = Math.ceil(remMs / 1000);
 
       let days = Math.floor(totalSeconds / 86400);
